@@ -11,17 +11,16 @@
 .return-residence:hover,.return-residence:focus-visible{opacity:1;background:rgba(24,61,45,.88)}
 .return-residence:focus-visible{outline:2px solid #ffe0a2;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.return-residence{transition:none}}
-.world{height:90%;top:5%}
-@media(max-width:900px){.world{height:94%;top:3%}}
 </style>
 </head>
 <body>
 <a class="return-residence" href="../../maps/grand-residence/index.html" aria-label="Return to the North Pole Grand Residence" title="Back to Grand Residence">← Grand Residence</a>
 <main class="world-view" id="view" aria-label="Family Sitting Room. Drag, swipe, use the mouse wheel, or use arrow buttons to pan left and right.">
-  <div class="world" id="world" style="--world-aspect:2048/682">
+  <div class="world" id="world" style="--world-aspect:2048/682;top:50%;height:auto;width:max(110vw,150vh);translate:0 -50%">
     <img class="panorama" src="assets/images/sitting-room-panorama.webp" alt="The Claus family sitting room with red velvet seating, fireplace, rocking chairs, Christmas decorations, bookcase, snow globe and a sleeping golden dog." draggable="false" decoding="async" fetchpriority="high">
-    <button class="hotspot" id="hotspot1" type="button" aria-label="Explore the bookcase and snow-globe display" data-src="assets/images/sitting-room-hotspot-1.webp" data-alt="Close-up of the Family Sitting Room bookcase filled with ornate Christmas books, festive decorations and a glowing snow globe" style="--left:29.20%;--top:3.08%;--width:12.11%;--height:52.05%;--aura-x:50%;--aura-y:53%;--aura-w:82%;--aura-h:78%"></button>
-    <button class="hotspot" id="hotspot2" type="button" aria-label="Explore the sleeping golden dog" data-src="assets/images/sitting-room-hotspot-2.webp" data-alt="Close-up of the sleeping golden dog curled on the patterned rug beside the fireplace and red velvet seating" style="--left:65.09%;--top:68.77%;--width:16.26%;--height:31.23%;--aura-x:50%;--aura-y:47%;--aura-w:88%;--aura-h:72%"></button>
+    <button class="hotspot" id="hotspot1" type="button" aria-label="Explore the bookshelves" data-src="assets/images/sitting-room-hotspot-1.webp" data-alt="Close-up of the festive bookshelves with books, ladder, globe, framed landscape and snow globe" style="--left:10.2539%;--top:8.6510%;--width:18.8477%;--height:44.4282%;--aura-x:50%;--aura-y:50%;--aura-w:82%;--aura-h:78%"></button>
+    <button class="hotspot" id="hotspot2" type="button" aria-label="Explore the coffee table" data-src="assets/images/sitting-room-hotspot-2.webp" data-alt="Close-up of the decorated coffee table with lanterns, candles, snow globe, books and compass" style="--left:34.0332%;--top:54.1056%;--width:18.8965%;--height:44.5748%;--aura-x:50%;--aura-y:50%;--aura-w:82%;--aura-h:78%"></button>
+    <button class="hotspot" id="hotspot3" type="button" aria-label="Explore the hallway" data-src="assets/images/sitting-room-hotspot-3.webp" data-alt="Close-up looking down the festive arched hallway" style="--left:66.6504%;--top:27.2727%;--width:8.3008%;--height:29.3255%;--aura-x:50%;--aura-y:50%;--aura-w:82%;--aura-h:78%"></button>
   </div>
   <button class="nav nav-prev" id="prev" type="button" aria-label="Pan left">&#8249;</button>
   <button class="nav nav-next" id="next" type="button" aria-label="Pan right">&#8250;</button>
