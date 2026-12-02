@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#130c07">
+<title>North Pole Town Square</title>
+<link rel="stylesheet" href="shared/town-square.css">
+</head>
+<body>
+<a class="return-village" href="../../maps/village-square/index.html" aria-label="Return to Village Square" title="Back to Village Square">← Village Square</a>
+<main class="world-view" id="view" aria-label="North Pole Town Square. Drag, swipe, use the mouse wheel, or use arrow buttons to pan left and right.">
+  <div class="world" id="world">
+    <img class="panorama" src="assets/images/town-square-panorama.webp" alt="North Pole Town Square decorated for Christmas." draggable="false" decoding="async" fetchpriority="high">
+    <button class="destination-hotspot" type="button" aria-disabled="false" aria-label="Enter the North Pole Café" title="Café" data-href="../cafe/index.html" style="--left:6.0059%;--top:40.9091%;--width:8.5938%;--height:28.1525%"></button>
+    <button class="destination-hotspot" type="button" aria-disabled="false" aria-label="Enter the North Pole Bakery" title="Bakery" data-href="../bakery/index.html" style="--left:16.6016%;--top:44.7214%;--width:8.7891%;--height:24.3402%"></button>
+    <button class="destination-hotspot" type="button" aria-disabled="false" aria-label="Enter the North Pole Market" title="Market" data-href="../market/index.html" style="--left:32.0313%;--top:32.5513%;--width:9.3750%;--height:40.1760%"></button>
+    <button class="destination-hotspot" type="button" aria-disabled="false" aria-label="Enter the Green Elf Boutique" title="Green Elf Boutique" data-href="../green-boutique/index.html" style="--left:60.4492%;--top:50.0000%;--width:10.6445%;--height:17.7419%"></button>
+    <button class="destination-hotspot" type="button" aria-disabled="false" aria-label="Enter the Purple Elf Boutique" title="Purple Elf Boutique" data-href="../purple-boutique/index.html" style="--left:91.8945%;--top:33.7243%;--width:8.1055%;--height:35.3372%"></button>
+  </div>
+  <button class="nav nav-prev" id="prev" type="button" aria-label="Pan left">&#8249;</button>
+  <button class="nav nav-next" id="next" type="button" aria-label="Pan right">&#8250;</button>
+</main>
+<script src="shared/town-square.js" defer></script>
+</body>
+</html>

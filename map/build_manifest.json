@@ -1,0 +1,579 @@
+[
+  {
+    "title": "Toymaker’s Workshop",
+    "slug": "toymakers-workshop",
+    "source": "IH_024_TOYMAKERS_WORKSHOP_INTERACTIVE.html",
+    "mode": "full-height",
+    "panorama": [
+      2172,
+      724
+    ],
+    "hotspots": 3,
+    "provisional": false
+  },
+  {
+    "title": "Wrapping Parlor",
+    "slug": "wrapping-parlor",
+    "source": "IH_027_WRAPPING_PARLOR_HTML.html",
+    "mode": "full-height",
+    "panorama": [
+      2171,
+      724
+    ],
+    "hotspots": 2,
+    "provisional": false
+  },
+  {
+    "title": "Dispatch Room",
+    "slug": "dispatch-room",
+    "source": "IH_NORTH_POLE_DISPATCH_ROOM_HTML(1).html",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 2,
+    "provisional": false
+  },
+  {
+    "title": "Gift Inspection Room",
+    "slug": "gift-inspection-room",
+    "source": "IH_GIFT_INSPECTION_ROOM_HTML(1).html",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 2,
+    "provisional": false
+  },
+  {
+    "title": "Packing Centre",
+    "slug": "packing-centre",
+    "source": "IH_PACKING_CENTRE_HTML_FIT_SCROLL(1).html",
+    "mode": "fit",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 2,
+    "provisional": false
+  },
+  {
+    "title": "Storage Loft",
+    "slug": "storage-loft",
+    "source": "IH_NORTH_POLE_STORAGE_LOFT_HTML(1).html",
+    "mode": "fit",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 2,
+    "provisional": false
+  },
+  {
+    "title": "Santa’s Fitness Centre",
+    "slug": "santas-fitness-centre",
+    "source": "IH_006_SANTAS_FITNESS_CENTRE_HTML.html",
+    "mode": "full-height",
+    "panorama": [
+      2172,
+      724
+    ],
+    "hotspots": 3,
+    "provisional": false
+  },
+  {
+    "title": "Dining Room",
+    "slug": "dining-room",
+    "source": "IH_012_DINING_ROOM_HTML.html",
+    "mode": "full-height",
+    "panorama": [
+      2172,
+      724
+    ],
+    "hotspots": 4,
+    "provisional": false
+  },
+  {
+    "title": "Santa’s Office",
+    "slug": "santas-office",
+    "source": "IH_014_SANTAS_OFFICE_HTML(2).html",
+    "mode": "full-height",
+    "panorama": [
+      2172,
+      724
+    ],
+    "hotspots": 2,
+    "provisional": false
+  },
+  {
+    "title": "Victorian Theatre",
+    "slug": "victorian-theatre",
+    "source": "IH_025_VICTORIAN_THEATRE_HTML.html",
+    "mode": "full-height",
+    "panorama": [
+      2172,
+      724
+    ],
+    "hotspots": 2,
+    "provisional": false
+  },
+  {
+    "title": "North Pole Command Centre",
+    "slug": "command-centre",
+    "source": "IH_NORTH_POLE_COMMAND_CENTRE_2_HTML(1).html",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 2,
+    "provisional": false
+  },
+  {
+    "title": "North Pole Conference Room",
+    "slug": "conference-room",
+    "source": "IH_NORTH_POLE_CONFERENCE_ROOM_HTML(1).html",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 2,
+    "provisional": false
+  },
+  {
+    "title": "North Pole Records Office",
+    "slug": "records-office",
+    "source": "IH_NORTH_POLE_RECORDS_OFFICE_HTML(1).html",
+    "mode": "fit",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 2,
+    "provisional": false
+  },
+  {
+    "title": "Correspondence Room",
+    "slug": "correspondence-room",
+    "source": "IH_CORRESPONDENCE_ROOM_HTML(1).html",
+    "mode": "fit",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 2,
+    "provisional": false
+  },
+  {
+    "title": "North Pole Post Office",
+    "slug": "post-office",
+    "source": "MAP_002_POST_OFFICE_HTML.html",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 3,
+    "provisional": false
+  },
+  {
+    "title": "Enchanted Snow Globe Gallery",
+    "slug": "snow-globe-gallery",
+    "source": "IH_004_SNOW_GLOBE_GALLERY_HTML(1).html",
+    "mode": "full-height",
+    "panorama": [
+      2172,
+      724
+    ],
+    "hotspots": 3,
+    "provisional": false
+  },
+  {
+    "title": "North Pole Owlery",
+    "slug": "owlery",
+    "source": "IH_007_OWLERY_HTML.html",
+    "mode": "full-height",
+    "panorama": [
+      2170,
+      725
+    ],
+    "hotspots": 3,
+    "provisional": false
+  },
+  {
+    "title": "Santa’s Sleigh Hangar",
+    "slug": "sleigh-hangar",
+    "source": "IH_008_SLEIGH_HANGER_HTML.html",
+    "mode": "full-height",
+    "panorama": [
+      2172,
+      724
+    ],
+    "hotspots": 3,
+    "provisional": false
+  },
+  {
+    "title": "North Pole Observatory",
+    "slug": "observatory",
+    "source": "IH_009_OBSERVATORY_HTML.html",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 3,
+    "provisional": false
+  },
+  {
+    "title": "Frosty Pavilion",
+    "slug": "frosty-pavilion",
+    "source": "IH_011_FROST_PAVILION_HTML.html",
+    "mode": "full-height",
+    "panorama": [
+      2172,
+      724
+    ],
+    "hotspots": 2,
+    "provisional": false
+  },
+  {
+    "title": "Enchanted Winter Garden",
+    "slug": "winter-garden",
+    "source": "IH_013_WINTER_GARDEN_HTMl.html",
+    "mode": "full-height",
+    "panorama": [
+      2172,
+      724
+    ],
+    "hotspots": 3,
+    "provisional": false
+  },
+  {
+    "title": "Candy Cane Confectionery",
+    "slug": "candy-cane-confectionery",
+    "source": "IH_015_CANDY_SHOP_HTML.html",
+    "mode": "full-height",
+    "panorama": [
+      2172,
+      724
+    ],
+    "hotspots": 3,
+    "provisional": false
+  },
+  {
+    "title": "North Pole Mechanical Room",
+    "slug": "mechanical-room",
+    "source": "IH_016_MECHANICAL_ROOM_HTML.html",
+    "mode": "full-height",
+    "panorama": [
+      2172,
+      724
+    ],
+    "hotspots": 2,
+    "provisional": false
+  },
+  {
+    "title": "Winter Clock Tower",
+    "slug": "clock-tower",
+    "source": "IH_018_CLOCK_TOWER_HTML.html",
+    "mode": "full-height",
+    "panorama": [
+      2172,
+      724
+    ],
+    "hotspots": 2,
+    "provisional": false
+  },
+  {
+    "title": "North Pole Music Hall",
+    "slug": "music-hall",
+    "source": "IH_019_MUSIC_HALL_HTML.html",
+    "mode": "full-height",
+    "panorama": [
+      2172,
+      724
+    ],
+    "hotspots": 3,
+    "provisional": false
+  },
+  {
+    "title": "North Pole Café",
+    "slug": "cafe",
+    "source": "Recovered November 19 Town Square batch",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 2,
+    "provisional": false
+  },
+  {
+    "title": "North Pole Bakery",
+    "slug": "bakery",
+    "source": "Recovered November 19 Town Square batch",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 2,
+    "provisional": false
+  },
+  {
+    "title": "North Pole Market",
+    "slug": "market",
+    "source": "Recovered November 19 Town Square batch",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 6,
+    "provisional": false
+  },
+  {
+    "title": "Green Elf Boutique",
+    "slug": "green-boutique",
+    "source": "Recovered November 19 Town Square batch",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 3,
+    "provisional": false
+  },
+  {
+    "title": "Purple Elf Boutique",
+    "slug": "purple-boutique",
+    "source": "Recovered November 19 Town Square batch",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 3,
+    "provisional": false
+  },
+  {
+    "title": "Christmas Conservatory & Sunroom",
+    "slug": "sunroom",
+    "source": "IH_SUNROOM_HTML(1).html",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 2,
+    "provisional": false
+  },
+  {
+    "title": "Private Sitting Room & Parlour",
+    "slug": "private-sitting-room",
+    "source": "MAP_PRIVATE_SITTING_ROOM_HTML.html",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 3,
+    "provisional": false
+  },
+  {
+    "title": "The North Pole Elf Cottages",
+    "slug": "elf-cottages",
+    "source": "November 21, 2026 new cottage artwork batch",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 6,
+    "provisional": false
+  },
+  {
+    "title": "Elf Cottage Interior 1",
+    "slug": "elf-cottage-interior-1",
+    "source": "MAP_ELF_COTTAGE_INTERIOR_1_HTML.html",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 0,
+    "provisional": false
+  },
+  {
+    "title": "Elf Cottage Interior 2",
+    "slug": "elf-cottage-interior-2",
+    "source": "MAP_ELF_COTTAGE_INTERIOR_2_HTML.html",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 0,
+    "provisional": false
+  },
+  {
+    "title": "Elf Cottage Interior 3",
+    "slug": "elf-cottage-interior-3",
+    "source": "MAP_ELF_COTTAGE_INTERIOR_3_HTML.html",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 0,
+    "provisional": false
+  },
+  {
+    "title": "Elf Cottage Interior 4",
+    "slug": "elf-cottage-interior-4",
+    "source": "MAP_ELF_COTTAGE_INTERIOR_4_HTML.html",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 0,
+    "provisional": false
+  },
+  {
+    "title": "Elf Cottage Interior 5",
+    "slug": "elf-cottage-interior-5",
+    "source": "MAP_ELF_COTTAGE_INTERIOR_5_HTML.html",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 0,
+    "provisional": false
+  },
+  {
+    "title": "Elf Cottage Interior 6",
+    "slug": "elf-cottage-interior-6",
+    "source": "MAP_ELF_COTTAGE_INTERIOR_6_HTML.html",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 0,
+    "provisional": false
+  },
+  {
+    "title": "Ornament Atelier",
+    "slug": "ornament-atelier",
+    "source": "MAP_ORNAMENT_ATELIER_HTML.html",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 3,
+    "provisional": false
+  },
+  {
+    "title": "Reindeer Tack Room",
+    "slug": "reindeer-tack-room",
+    "source": "MAP_REINDEER_TACK_ROOM_HTML.html",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 2,
+    "provisional": false
+  },
+  {
+    "title": "Ribbons & Bows Room",
+    "slug": "ribbons-bows-room",
+    "source": "MAP_Bows_&_Ribbons_Workshop_HTML.html + approved hotspot assets",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 3,
+    "provisional": false
+  },
+  {
+    "title": "Reindeer Training Grounds",
+    "slug": "reindeer-training-grounds",
+    "source": "MAP_Reindeer_Training_Grounds_HTML(1).html + approved hotspot assets",
+    "mode": "full-height",
+    "panorama": [
+      2172,
+      724
+    ],
+    "hotspots": 3,
+    "provisional": false
+  },
+  {
+    "title": "Reindeer Vet & Care Centre",
+    "slug": "reindeer-vet-care-centre",
+    "source": "MAP_Reindeer_Vet_&_Care_Centre_HTML.html + approved hotspot assets",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 3,
+    "provisional": false
+  },
+  {
+    "title": "Reindeer Flight Launch Pad",
+    "slug": "reindeer-flight-launch-pad",
+    "source": "MAP_REINDEER_FLIGHT_LAUNCH_PAD_HTML.html + approved hotspot assets",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 3,
+    "provisional": false
+  },
+  {
+    "title": "Reindeer Academy",
+    "slug": "reindeer-academy",
+    "source": "MAP_REINDEER_ACADEMY_HTML.html + approved hotspot assets",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 3,
+    "provisional": false
+  },
+  {
+    "title": "Mapmaker's Study",
+    "slug": "mapmakers-study",
+    "source": "MAP_MAPMAKERS_STUDY_HTML.html + supplied hotspot assets",
+    "mode": "full-height",
+    "panorama": [
+      2048,
+      682
+    ],
+    "hotspots": 2,
+    "provisional": false
+  },
+  {
+    "title": "North Pole Gazette Pressroom",
+    "slug": "gazette-pressroom",
+    "source": "MAP_PRESSROOM_INTERACTIVE.html",
+    "mode": "full-height",
+    "panorama": [
+      2172,
+      724
+    ],
+    "hotspots": 5,
+    "provisional": false,
+    "notes": "Rebuilt from early Base64-embedded version; external panorama, shelf close-up, noticeboard close-up and Gazette Issue 1 asset."
+  }
+]

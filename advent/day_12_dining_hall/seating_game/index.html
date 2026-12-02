@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Day 12 — Eleanor's Christmas Dinner Seating</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-bg" aria-hidden="true"></div>
+  <main class="game-shell">
+    <header class="ornate-header" aria-label="Eleanor's Christmas Dinner — Seating Arrangement Puzzle">
+      <img src="assets/header.webp" alt="Eleanor's Christmas Dinner — Seating Arrangement Puzzle" />
+    </header>
+
+    <section class="game-grid">
+      <div class="left-column">
+        <section class="table-panel" aria-label="Dining table seating area">
+          <div class="table-wrap" id="tableWrap">
+            <img src="assets/dining_table.webp" alt="Overhead view of Eleanor Claus's twelve-seat Christmas dinner table" class="table-art" />
+
+            <div class="fixed-head santa" aria-label="Santa, fixed head seat"><span>Santa</span></div>
+            <div class="fixed-head eleanor" aria-label="Eleanor, fixed head seat"><span>Eleanor</span></div>
+
+            <button class="seat top s1" data-seat="1" aria-label="Seat 1"><span class="seat-number">1</span><span class="seat-name"></span></button>
+            <button class="seat top s2" data-seat="2" aria-label="Seat 2"><span class="seat-number">2</span><span class="seat-name"></span></button>
+            <button class="seat top s3" data-seat="3" aria-label="Seat 3"><span class="seat-number">3</span><span class="seat-name"></span></button>
+            <button class="seat top s4" data-seat="4" aria-label="Seat 4"><span class="seat-number">4</span><span class="seat-name"></span></button>
+            <button class="seat top s5" data-seat="5" aria-label="Seat 5"><span class="seat-number">5</span><span class="seat-name"></span></button>
+
+            <button class="seat bottom s6" data-seat="6" aria-label="Seat 6"><span class="seat-number">6</span><span class="seat-name"></span></button>
+            <button class="seat bottom s7" data-seat="7" aria-label="Seat 7"><span class="seat-number">7</span><span class="seat-name"></span></button>
+            <button class="seat bottom s8" data-seat="8" aria-label="Seat 8"><span class="seat-number">8</span><span class="seat-name"></span></button>
+            <button class="seat bottom s9" data-seat="9" aria-label="Seat 9"><span class="seat-number">9</span><span class="seat-name"></span></button>
+            <button class="seat bottom s10" data-seat="10" aria-label="Seat 10"><span class="seat-number">10</span><span class="seat-name"></span></button>
+          </div>
+        </section>
+
+        <section class="guest-tray" aria-labelledby="guestTrayTitle">
+          <h2 id="guestTrayTitle">Dinner Guests</h2>
+          <p class="tray-help">Select a guest, then select a numbered chair.</p>
+          <div class="guest-grid" id="guestGrid"></div>
+        </section>
+      </div>
+
+      <aside class="notes-panel" aria-labelledby="notesTitle">
+        <div class="notes-heading">
+          <h2 id="notesTitle">Eleanor's Seating Notes</h2>
+          <p>Check off clues as you work. The checkmarks do not tell you whether your deduction is correct.</p>
+        </div>
+        <div class="clue-list" id="clueList"></div>
+        <div class="action-row">
+          <button class="ornate-button" id="howBtn"><span>How to Play</span></button>
+          <button class="ornate-button" id="hintBtn"><span>Hint</span></button>
+          <button class="ornate-button" id="checkBtn" disabled><span>Check Seating</span></button>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <section class="dialogue-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <img src="assets/dialogue_frame.webp" alt="" class="dialogue-frame" />
+      <div class="dialogue-content">
+        <h2 id="modalTitle"></h2>
+        <div id="modalBody"></div>
+        <button class="ornate-button modal-close" id="modalClose"><span>Got It</span></button>
+      </div>
+    </section>
+  </div>
+
+
+  <div class="art-modal-backdrop" id="artModalBackdrop" hidden>
+    <section class="art-modal" id="artModal" role="dialog" aria-modal="true">
+      <div class="how-art-wrap" id="howArtWrap" hidden>
+        <img src="assets/how_to_play.webp" alt="How to Play instructions" class="how-art-image" />
+        <button class="art-hotspot how-close" id="howArtClose" aria-label="Got It"></button>
+      </div>
+      <div class="hint-art-wrap" id="hintArtWrap" hidden>
+        <img src="assets/hint1.webp" alt="" class="hint-art-image" id="hintArtImage" />
+        <button class="art-hotspot hint-art-close" id="hintArtClose" aria-label="Got It"></button>
+      </div>
+      <div class="completion-art-wrap" id="completionArtWrap" hidden>
+        <img src="assets/perfectly_seated.webp" alt="Perfectly Seated! Every guest is exactly where Eleanor intended. The Christmas dinner can begin without flying mashed potatoes, runaway gravy, or glitter in Scarlet's dessert." class="completion-art-image" />
+        <button class="art-hotspot completion-art-close" id="completionArtClose" aria-label="Got It"></button>
+      </div>
+    </section>
+  </div>
+
+  <script src="state.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 2 — North Pole Post Office Word Scramble</title>
+<style>
+:root {color-scheme:light}
+* {box-sizing:border-box}
+html,body {margin:0;min-height:100%;background:#24160d}
+body {font-family:Georgia,"Times New Roman",serif;color:#411f13}
+.board-scroll {width:100%;overflow-x:auto;overscroll-behavior-x:contain;text-align:center}
+.stage {position:relative;width:100%;max-width:1199px;min-width:900px;margin:0 auto;container-type:inline-size;line-height:1;text-align:left}
+.locked-art {display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.input {position:absolute;z-index:3;display:block;border:0;border-radius:8px;background:transparent;color:#45291b;line-height:1.15;font-family:Georgia,"Times New Roman",serif;font-weight:600;font-size:1.53cqw;letter-spacing:.01em;padding:0 .6cqw;min-width:0;text-align:left;outline:0;box-shadow:none;-webkit-appearance:none;appearance:none}
+.input:focus {outline:2px solid rgba(125,87,26,.65);outline-offset:1px;background:rgba(255,251,226,.18)}
+.input.correct {background:rgba(91,160,96,.17);box-shadow:inset 0 0 0 2px rgba(34,114,51,.75)}
+.input.incorrect {background:rgba(181,54,43,.14);box-shadow:inset 0 0 0 2px rgba(161,40,36,.80)}
+.input.correct:focus,.input.incorrect:focus {outline:2px solid #916d36;outline-offset:1px}
+/* Exact final Day 3 Kitchen Crossword hover effect, copied without modifications. */
+.hotspot{position:absolute;z-index:7;background:transparent;padding:0;border:0;border-radius:35px;cursor:pointer}
+.hotspot:hover{background:rgba(255,238,188,.10);box-shadow:0 0 11px 3px rgba(255,234,175,.36)}
+.hotspot:focus-visible{outline:3px solid #5cd2ed;outline-offset:1px}
+/* No decorative objects/buttons are recreated; these click zones sit on the approved art. */
+.hint-popover {position:absolute;z-index:12;max-width:30cqw;min-width:23cqw;padding:1.0cqw 1.15cqw;background:#fff0cf;border:2px solid #a17936;border-radius:10px;box-shadow:0 6px 22px rgba(52,31,13,.38);font:normal 1.42cqw/1.35 Georgia,"Times New Roman",serif;color:#452616;pointer-events:none}
+.hint-popover[hidden] {display:none}
+.screen-reader-only {position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:900px){.stage{margin-left:0;margin-right:0}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<main class="board-scroll" aria-label="North Pole Post Office Word Scramble game">
+  <div class="stage" id="stage" role="group" aria-label="20 word and phrase scrambles">
+    <img class="locked-art" alt="The approved illustrated North Pole Post Office Word Scramble, containing 20 scrambles in two columns and gold-bordered green and red hint and action buttons" width="1199" height="1312" src="assets/day_02_post_office_game_board.webp">
+    <div id="live-fields"></div>
+    <div id="hint-popover" class="hint-popover" hidden role="status"></div>
+    <button type="button" id="check" class="hotspot" aria-label="Check Answers"></button>
+    <button type="button" id="reset" class="hotspot" aria-label="Reset"></button>
+  </div>
+</main>
+<div id="status" class="screen-reader-only" aria-live="polite"></div>
+<script>
+"use strict";
+const WORDS=[{"number":1,"answer":"Snowflake","hint":"A tiny winter visitor with an intricate design all its own.","x":267,"y":469,"hintX":538,"hintY":457,"col":0},{"number":2,"answer":"Frosty","hint":"This cheerful fellow has a rather unfortunate relationship with warm weather.","x":267,"y":534,"hintX":538,"hintY":522,"col":0},{"number":3,"answer":"Rudolph","hint":"A certain foggy evening made him famous.","x":267,"y":598,"hintX":538,"hintY":586,"col":0},{"number":4,"answer":"Special Delivery","hint":"Some parcels are simply too important to travel with the ordinary pile.","x":267,"y":661,"hintX":538,"hintY":651,"col":0},{"number":5,"answer":"Sleigh","hint":"Who needs wheels when the snow provides a perfectly good road?","x":267,"y":724,"hintX":538,"hintY":713,"col":0},{"number":6,"answer":"Tinsel","hint":"A little sparkle goes a long way, though cleaning it up is another matter.","x":267,"y":786,"hintX":538,"hintY":775,"col":0},{"number":7,"answer":"Letter","hint":"Before instant messages, people relied on these to share their news.","x":267,"y":847,"hintX":538,"hintY":835,"col":0},{"number":8,"answer":"Mistletoe","hint":"Standing beneath this at a Christmas party might lead to an unexpected surprise.","x":267,"y":904,"hintX":538,"hintY":892,"col":0},{"number":9,"answer":"Naughty & Nice","hint":"Two very different categories, and everyone hopes they've made the better one.","x":267,"y":965,"hintX":538,"hintY":952,"col":0},{"number":10,"answer":"December","hint":"The final chapter of the calendar is easily the busiest at the North Pole.","x":267,"y":1026,"hintX":538,"hintY":1012,"col":0},{"number":11,"answer":"Parchment","hint":"Old-fashioned writing material used for important documents.","x":670,"y":469,"hintX":936,"hintY":457,"col":1},{"number":12,"answer":"Carol","hint":"A familiar melody drifting through the snowy streets might be one of these.","x":670,"y":534,"hintX":936,"hintY":522,"col":1},{"number":13,"answer":"North Pole","hint":"Probably the only place where a mailing address doesn't need a street number.","x":670,"y":598,"hintX":936,"hintY":586,"col":1},{"number":14,"answer":"Reindeer","hint":"The animals that pull Santa’s sleigh.","x":670,"y":661,"hintX":936,"hintY":651,"col":1},{"number":15,"answer":"Workshop","hint":"The sound of hammering and frantic last-minute preparations is perfectly normal here.","x":670,"y":724,"hintX":936,"hintY":713,"col":1},{"number":16,"answer":"Postmark","hint":"A small circular clue that reveals where a journey began.","x":670,"y":786,"hintX":936,"hintY":775,"col":1},{"number":17,"answer":"Return Address","hint":"An important little detail that hopefully nobody will need to use.","x":670,"y":847,"hintX":936,"hintY":835,"col":1},{"number":18,"answer":"Mailbag","hint":"Percy wouldn't get very far on his rounds if he had to carry everything in his pockets.","x":670,"y":904,"hintX":936,"hintY":892,"col":1},{"number":19,"answer":"Postage Stamp","hint":"Something so small can send a message halfway around the world.","x":670,"y":965,"hintX":936,"hintY":952,"col":1},{"number":20,"answer":"Christmas Card","hint":"A little piece of holiday cheer that often travels hundreds of miles to make someone smile.","x":670,"y":1026,"hintX":936,"hintY":1012,"col":1}];
+const BASE_W=1199,BASE_H=1312;
+const stage=document.getElementById("stage"), fields=document.getElementById("live-fields"),pop=document.getElementById("hint-popover"),status=document.getElementById("status");
+const inputs=[];let openedHint=null;
+function placement(node,x,y,w,h){node.style.left=(100*x/BASE_W)+"%";node.style.top=(100*y/BASE_H)+"%";node.style.width=(100*w/BASE_W)+"%";node.style.height=(100*h/BASE_H)+"%";}
+// Accept answers with or without spaces; preserve the literal ampersand in Naughty & Nice.
+const normalized=s=>s.toLocaleUpperCase('en').replace(/[\s'’.-]+/g,"");
+function closeHint(){pop.hidden=true;openedHint=null;for(const b of fields.querySelectorAll('.hint-button'))b.setAttribute('aria-expanded','false');}
+function showHint(n,button){if(openedHint===n){closeHint();return;}let word=WORDS[n-1];closeHint();pop.textContent=word.hint;pop.hidden=false;openedHint=n;button.setAttribute('aria-expanded','true');const left=word.col===0?256:644;const above=word.y>540?word.y-76:word.y+33;placement(pop,left,above,300,0);pop.style.height='auto';status.textContent='Hint for word '+n+': '+word.hint;}
+for(const word of WORDS){
+  const input=document.createElement('input');
+  input.className='input';input.type='text';input.autocomplete='off';input.spellcheck=false;input.autocapitalize='characters';
+  input.setAttribute('aria-label','Answer for scrambled word '+word.number);input.dataset.word=word.number;
+  placement(input,word.x,word.y,247,20);
+  input.addEventListener('input',()=>{input.classList.remove('correct','incorrect');input.removeAttribute('aria-invalid');});
+  input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();const next=inputs[word.number];if(next)next.focus();else document.getElementById('check').focus();}});
+  fields.appendChild(input);inputs.push(input);
+  const hint=document.createElement('button');hint.type='button';hint.className='hotspot hint-button';hint.setAttribute('aria-label','Hint for word '+word.number);hint.setAttribute('aria-controls','hint-popover');hint.setAttribute('aria-expanded','false');
+  placement(hint,word.hintX,word.hintY,46,42);
+  hint.addEventListener('click',event=>{event.stopPropagation();showHint(word.number,hint);});fields.appendChild(hint);
+}
+const check=document.getElementById('check'),reset=document.getElementById('reset');
+placement(check,335,1041,278,86);placement(reset,630,1041,201,86);
+check.addEventListener('click',()=>{closeHint();let correct=0;for(let i=0;i<WORDS.length;i++){
+  const ok=inputs[i].value.trim()!=='' && normalized(inputs[i].value)===normalized(WORDS[i].answer);
+  inputs[i].classList.toggle('correct',ok);inputs[i].classList.toggle('incorrect',!ok);
+  inputs[i].setAttribute('aria-invalid',String(!ok));if(ok)correct++;
+}status.textContent=correct===20?'All 20 answers are correct!':correct+' of 20 answers correct. Green answers are correct; red answers need another try.';
+});
+reset.addEventListener('click',()=>{closeHint();for(const input of inputs){input.value='';input.classList.remove('correct','incorrect');input.removeAttribute('aria-invalid');}status.textContent='All 20 answers have been cleared.';});
+document.addEventListener('click',ev=>{if(!ev.target.closest('.hint-button') && ev.target!==pop)closeHint();});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeHint();});
+</script>
+<script>document.getElementById('check').addEventListener('click',()=>{if(document.getElementById('status').textContent==='All 20 answers are correct!')parent.postMessage({type:'north-pole-day-2-complete'},'*')});</script></body>
+</html>

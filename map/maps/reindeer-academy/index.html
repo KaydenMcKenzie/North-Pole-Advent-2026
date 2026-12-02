@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reindeer Stables & Academy</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111b}
+#viewport{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;overflow:auto;scrollbar-width:none;-ms-overflow-style:none;cursor:grab;touch-action:pan-x pan-y;overscroll-behavior:contain}
+#viewport::-webkit-scrollbar{display:none}
+#viewport.dragging{cursor:grabbing}
+#scene{position:relative;height:100%;width:max-content;margin:0 auto;user-select:none;-webkit-user-select:none}
+#map{display:block;height:100%;width:auto;max-width:none;-webkit-user-drag:none;pointer-events:none}
+.destination-hotspot{position:absolute;z-index:2;display:block;border:0;outline:0;background:transparent;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.destination-hotspot::after{content:"";position:absolute;left:50%;top:50%;width:120%;height:170%;transform:translate(-50%,-50%) scale(.96);border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,245,198,.82) 0%,rgba(255,221,132,.58) 20%,rgba(255,185,84,.30) 42%,rgba(255,159,50,.12) 60%,rgba(255,151,44,0) 78%);filter:blur(8px) saturate(115%);mix-blend-mode:screen;transition:opacity .16s ease,transform .18s ease}
+.destination-hotspot:hover::after,.destination-hotspot:focus-visible::after{opacity:1;transform:translate(-50%,-50%) scale(1.03)}
+.destination-hotspot:focus-visible{outline:2px solid #f5daa0;outline-offset:4px;border-radius:12px}
+.stables-hotspot{left:34.8%;top:27.1%;width:17.0%;height:6.6%}
+.flight-hotspot{left:55.9%;top:9.9%;width:11.5%;height:4.5%}
+.paddocks-hotspot{left:17.4%;top:64.1%;width:12.6%;height:4.6%}
+.tack-hotspot{left:8.4%;top:33.8%;width:11.0%;height:5.2%}
+.training-hotspot{left:79.7%;top:39.2%;width:12.6%;height:4.8%}
+.vet-hotspot{left:72.9%;top:59.9%;width:12.5%;height:4.8%}
+.academy-hotspot{left:78.4%;top:24.7%;width:12.7%;height:4.3%}
+.back-link{position:fixed;z-index:5;top:12px;left:12px;display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid rgba(235,207,139,.72);border-radius:13px;background:rgba(5,18,26,.48);color:#f5daa0;text-decoration:none;font:600 14px/1.1 Georgia,serif;text-shadow:0 1px 3px rgba(0,0,0,.7);opacity:.78;transition:opacity .2s,background .2s;-webkit-tap-highlight-color:transparent}
+.back-link:hover,.back-link:focus-visible{opacity:1;background:rgba(4,22,23,.72)}
+.back-link:focus-visible{outline:2px solid #f5daa0;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.destination-hotspot::after,.back-link{transition:none}}
+</style>
+</head>
+<body>
+<main id="viewport" aria-label="Reindeer Stables and Academy map. Select an available location to enter." tabindex="0">
+  <div id="scene">
+    <img id="map" src="reindeer-academy.webp" alt="Reindeer Stables and Academy map showing the stables, tack room, paddocks, training grounds, academy, observation tower, flight launch pad, vet and care center, and main entrance." draggable="false">
+    <a class="destination-hotspot stables-hotspot" href="../../rooms/reindeer-stables.html" aria-label="Enter the Reindeer Stables" title="Reindeer Stables"></a>
+    <a class="destination-hotspot flight-hotspot" href="../../rooms/reindeer-flight-launch-pad.html" aria-label="Enter the Reindeer Flight Launch Pad" title="Flight Launch Pad"></a>
+    <a class="destination-hotspot paddocks-hotspot" href="../../rooms/reindeer-paddocks.html" aria-label="Enter the Reindeer Paddocks" title="Reindeer Paddocks"></a>
+    <a class="destination-hotspot tack-hotspot" href="../../rooms/reindeer-tack-room.html" aria-label="Enter the Reindeer Tack Room" title="Reindeer Tack Room"></a>
+    <a class="destination-hotspot training-hotspot" href="../../rooms/reindeer-training-grounds.html" aria-label="Enter the Reindeer Training Grounds" title="Reindeer Training Grounds"></a>
+    <a class="destination-hotspot vet-hotspot" href="../../rooms/reindeer-vet-care-centre.html" aria-label="Enter the Reindeer Vet and Care Centre" title="Vet & Care Centre"></a>
+    <a class="destination-hotspot academy-hotspot" href="../../rooms/reindeer-academy.html" aria-label="Enter the Reindeer Academy" title="Reindeer Academy"></a>
+  </div>
+</main>
+<a class="back-link" href="../../index.html" aria-label="Return to the Enchanted North Pole map" title="Back to Enchanted Map">← Enchanted Map</a>
+<script>
+(()=>{
+'use strict';
+const view=document.getElementById('viewport');
+let start=null;
+view.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.destination-hotspot,.back-link'))return;
+  if(e.pointerType!=='mouse'||e.button!==0)return;
+  start={x:e.clientX,y:e.clientY,left:view.scrollLeft,top:view.scrollTop};
+  view.classList.add('dragging');view.setPointerCapture(e.pointerId);
+});
+view.addEventListener('pointermove',e=>{if(!start)return;view.scrollLeft=start.left-(e.clientX-start.x);view.scrollTop=start.top-(e.clientY-start.y)});
+function stop(){start=null;view.classList.remove('dragging')}
+view.addEventListener('pointerup',stop);view.addEventListener('pointercancel',stop);view.addEventListener('lostpointercapture',stop);
+})();
+</script>
+</body>
+</html>

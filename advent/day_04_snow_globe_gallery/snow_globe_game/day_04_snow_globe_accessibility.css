@@ -1,0 +1,14 @@
+/* Local accessibility controls; original scene artwork and geometry are untouched. */
+.day04-guide{position:absolute;z-index:5;top:max(12px,env(safe-area-inset-top));right:12px;max-width:calc(100% - 260px);padding:9px 15px;border:1px solid #e8c77c;border-radius:10px;background:rgba(11,31,29,.96);color:#fff1cc;font:16px/1.35 Georgia,serif;text-align:center;box-shadow:0 3px 12px #0008;pointer-events:none}
+.day04-guide strong{display:block;font-size:18px;color:#ffdf94}
+.day04-guide span{display:block}
+.day04-guide.gallery-guide{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px)}
+.strip-item[role=button]{cursor:zoom-in;border-radius:5px}
+.strip-item[role=button]:focus-visible{outline:3px solid #ffdfa0;outline-offset:-3px}
+#day04-item-preview{box-sizing:border-box;width:min(480px,calc(100% - 30px));max-height:calc(100dvh - 24px);padding:16px 20px;border:2px solid #e9c779;border-radius:16px;color:#fff1cc;background:linear-gradient(160deg,#173c32,#091e1b);box-shadow:0 0 0 3px #5e381b,0 8px 35px #000b;text-align:center;font:18px/1.35 Georgia,serif;overflow:auto}
+#day04-item-preview::backdrop{background:rgba(5,9,18,.80)}
+#day04-item-preview h2{font-size:22px;margin:0 0 8px;color:#ffdf94}
+#day04-item-preview img{display:block;width:100%;height:min(48dvh,380px);object-fit:contain;margin:0 auto 10px}
+#day04-item-preview button{min-height:44px;min-width:130px;border:1px solid #e8c77c;border-radius:9px;background:#74212b;color:#fff1cc;font: bold 18px Georgia,serif;cursor:pointer;padding:8px 18px}
+#day04-item-preview button:focus-visible{outline:3px solid #fff1cc;outline-offset:3px}
+@media(max-width:720px){.day04-guide{top:56px;left:8px;right:8px;max-width:none;padding:5px 8px;font-size:13px}.day04-guide strong{font-size:15px}.day04-guide.gallery-guide{top:8px;left:50%;right:auto;max-width:calc(100% - 16px)}}

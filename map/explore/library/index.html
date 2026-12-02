@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#130c07">
+<title>The Grand North Pole Library</title>
+<link rel="stylesheet" href="shared/panorama-room.css">
+
+<style>
+.return-residence{position:fixed;z-index:5;top:12px;left:12px;display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid rgba(239,203,127,.78);border-radius:13px;background:rgba(19,12,7,.56);color:#ffe5a7;text-decoration:none;font:600 14px/1.1 Georgia,serif;text-shadow:0 1px 3px rgba(0,0,0,.72);opacity:.82;transition:opacity .15s ease,background .15s ease;-webkit-tap-highlight-color:transparent}
+.return-residence:hover,.return-residence:focus-visible{opacity:1;background:rgba(24,61,45,.88)}
+.return-residence:focus-visible{outline:2px solid #ffe0a2;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.return-residence{transition:none}}
+</style>
+</head>
+<body>
+<a class="return-residence" href="../../maps/grand-residence/index.html" aria-label="Return to the North Pole Grand Residence" title="Back to Grand Residence">← Grand Residence</a>
+<main class="world-view" id="view" aria-label="Grand North Pole Library. Drag, swipe, use the mouse wheel, or use arrow buttons to pan left and right.">
+  <div class="world" id="world" style="--world-aspect:2171/724">
+    <img class="panorama" src="assets/images/library-panorama.webp" alt="An enchanted North Pole library with towering bookshelves, fireplaces, spiral staircase, starlit blue windows, a snowy owl and a sleeping golden dog." draggable="false" decoding="async" fetchpriority="high">
+    <button class="hotspot" id="hotspot1" type="button" aria-label="Explore the library bookshelf" data-src="assets/images/library-hotspot-1.webp" data-alt="Library bookshelf and spiral staircase close-up" style="--left:23.7305%;--top:31.5249%;--width:9.1309%;--height:52.0528%;--aura-x:50%;--aura-y:49%;--aura-w:70%;--aura-h:48%"></button>
+    <button class="hotspot" id="hotspot2" type="button" aria-label="Explore the library desk" data-src="assets/images/library-hotspot-2.webp" data-alt="Library desk close-up" style="--left:43.8477%;--top:55.4252%;--width:19.3848%;--height:36.2170%;--aura-x:50%;--aura-y:53%;--aura-w:76%;--aura-h:44%"></button>
+    <button class="hotspot" id="hotspot3" type="button" aria-label="Explore the library window alcove" data-src="assets/images/library-hotspot-3.webp" data-alt="Library window alcove close-up" style="--left:87.8418%;--top:19.5015%;--width:12.1582%;--height:64.3695%;--aura-x:48%;--aura-y:48%;--aura-w:68%;--aura-h:58%"></button>
+  </div>
+  <button class="nav nav-prev" id="prev" type="button" aria-label="Pan left">&#8249;</button>
+  <button class="nav nav-next" id="next" type="button" aria-label="Pan right">&#8250;</button>
+  <div class="hotspot-viewer" id="hotspotViewer" hidden role="dialog" aria-modal="true" aria-label="Library close-up">
+    <img id="hotspotImage" alt="" draggable="false" decoding="async">
+  </div>
+</main>
+<script src="shared/panorama-room.js" defer></script>
+</body>
+</html>

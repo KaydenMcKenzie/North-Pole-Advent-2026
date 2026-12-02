@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#130c07">
+  <title>North Pole Gazette Pressroom</title>
+  <link rel="stylesheet" href="../shared/room.css">
+  <link rel="stylesheet" href="../shared/pressroom.css">
+</head>
+<body>
+  <a class="return-scene" href="../index.html" aria-label="Return to the Enchanted North Pole map" title="Back to Enchanted Map">← Enchanted Map</a>
+
+  <main class="world-view" id="view" aria-label="North Pole Gazette Pressroom. Drag, swipe, use the mouse wheel, or use arrow buttons to pan left and right.">
+    <div class="world full" id="world" style="aspect-ratio:2172/724">
+      <img class="panorama" src="../assets/panoramas/gazette-pressroom.webp" alt="Panoramic North Pole Gazette Pressroom" draggable="false">
+
+      <button class="press-hotspot shelves-inspect" type="button" data-action="shelves" aria-label="Examine the Gazette shelves"></button>
+      <button class="press-hotspot archives-door" type="button" data-action="archives" aria-label="Enter the Gazette Archives"></button>
+      <button class="press-hotspot printing-press" type="button" data-action="press" aria-label="Read today's new North Pole Gazette issue" hidden></button>
+      <button class="press-hotspot news-board" type="button" data-action="board" aria-label="Examine News, Notices and Announcements"></button>
+      <button class="press-hotspot exit-door" type="button" data-action="exit" aria-label="Return to the Enchanted North Pole map"></button>
+    </div>
+
+    <button class="nav nav-prev" id="prev" type="button" aria-label="Pan left">&#8249;</button>
+    <button class="nav nav-next" id="next" type="button" aria-label="Pan right">&#8250;</button>
+  </main>
+
+  <!-- Layer 1: shelf close-up. Only Classifieds is active in this build. -->
+  <div class="press-detail" id="shelfDetail" aria-hidden="true" role="dialog" aria-modal="true" aria-label="Gazette shelves close-up">
+    <div class="press-detail-stage" data-detail-stage>
+      <img src="../assets/closeups/gazette-classified-shelf.webp" alt="Gazette shelves showing Latest Edition, Letters Reports and Classifieds" draggable="false">
+      <button class="detail-hotspot classified-label" type="button" data-layer-action="classifieds" aria-label="Open the Classifieds"></button>
+    </div>
+  </div>
+
+  <!-- Layer 2: Classifieds. -->
+  <div class="press-detail" id="classifiedDetail" aria-hidden="true" role="dialog" aria-modal="true" aria-label="North Pole Gazette Classifieds">
+    <div class="press-detail-stage" data-detail-stage>
+      <img src="../assets/closeups/gazette-classified-ads.webp" alt="North Pole Gazette Classifieds" draggable="false">
+    </div>
+  </div>
+
+  <!-- Bulletin board. Artwork is selected by date in pressroom.js. -->
+  <div class="press-detail" id="boardDetail" aria-hidden="true" role="dialog" aria-modal="true" aria-label="News, Notices and Announcements">
+    <div class="press-detail-stage" data-detail-stage>
+      <img id="boardDetailImg" src="../assets/closeups/gazette-bulletin-board-dec01-16.webp" alt="North Pole Gazette News, Notices and Announcements board" draggable="false">
+      <button class="detail-hotspot reindeer-report" id="reindeerReportHotspot" type="button" data-layer-action="reindeer-report" aria-label="Open the Reindeer Report" hidden></button>
+    </div>
+  </div>
+
+  <div id="messageOverlay" class="message-overlay" role="dialog" aria-modal="true" aria-labelledby="messageTitle" hidden>
+    <div class="message-box">
+      <h2 id="messageTitle"></h2>
+      <p id="messageText"></p>
+      <button type="button" id="messageClose">Return</button>
+    </div>
+  </div>
+
+  <script src="../shared/pressroom.js"></script>
+</body>
+</html>

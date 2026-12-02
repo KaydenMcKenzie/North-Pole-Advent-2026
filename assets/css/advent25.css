@@ -1,0 +1,66 @@
+/* NORTH POLE 2026 — CANVA-ACCURATE INTERACTIVE COURTYARD
+   Built from the original exported Canva terrace strips and individual transparent doors.
+   Each source PNG is on the SAME 1672×941 canvas; do not offset/scale a row independently.
+*/
+body.advent-2026-review{background:#0b2131;color:#f7e9cf}
+.courtyard-section{position:relative;z-index:2;background:#0b2131}
+body.advent-2026-review #calendar.advent-courtyard{position:relative;display:block;width:100%;max-width:none;min-width:0;margin:0;padding:0;overflow-x:auto;overflow-y:hidden;border:0;border-radius:0;background:#102333;scroll-behavior:smooth;scrollbar-color:#caa56d #213b4d}
+.courtyard-stage{position:relative;width:100%;min-width:1350px;aspect-ratio:1672/941;overflow:hidden;isolation:isolate;background:#132c3e}
+.canva-architecture{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;pointer-events:none;user-select:none;z-index:var(--level)}
+/* Doors are independently cropped from the exact Canva transparent door rows. */
+.advent-entrance{box-sizing:border-box;position:absolute;display:block;left:var(--x);top:var(--y);width:var(--w);height:var(--h);margin:0!important;padding:0!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible;appearance:none;cursor:pointer;z-index:var(--depth);transform-origin:50% 92%;transition:transform .32s cubic-bezier(.2,.75,.3,1),filter .25s ease;filter:none;outline:none}
+.advent-entrance img{display:block;width:100%;height:100%;object-fit:fill;user-select:none;-webkit-user-drag:none;pointer-events:none;transition:filter .25s ease}
+.advent-entrance .magical-sparkles{position:absolute;pointer-events:none;left:50%;top:-14%;z-index:2;white-space:nowrap;font:clamp(11px,1.4vw,24px) Georgia,serif;letter-spacing:.3em;color:#fff3c4;text-shadow:0 0 7px white,0 0 17px #ffbb43;opacity:0;transform:translate(-50%,5px);transition:opacity .25s,transform .25s}
+/* The bottom stays anchored in its stone recess, while the face of the door grows forward.
+   That avoids exposing the old painted door beneath it when hovered. */
+.advent-entrance:not(:disabled):is(:hover,:focus-visible){z-index:50;transform:scale(1.075);filter:drop-shadow(0 0 6px #fff7cb) drop-shadow(0 0 14px #ffc468) drop-shadow(0 0 24px #ffac33)}
+.advent-entrance:not(:disabled):is(:hover,:focus-visible) img{filter:drop-shadow(0 0 7px #ffe2a0) drop-shadow(0 0 15px #e99f39)}
+.advent-entrance:not(:disabled):is(:hover,:focus-visible) .magical-sparkles{opacity:1;transform:translate(-50%,-5px)}
+.advent-entrance:focus-visible{outline:2px solid #ffdb89!important;outline-offset:4px}
+.advent-entrance.is-locked{cursor:default;filter:none;opacity:1}
+.advent-entrance.is-locked:is(:hover,:focus-visible){z-index:var(--depth);transform:none;filter:none}
+.advent-entrance.is-locked:is(:hover,:focus-visible) img{filter:none}
+.advent-entrance.is-locked .magical-sparkles{opacity:0}
+.advent-entrance.is-today{filter:drop-shadow(0 0 7px #ffcb76ac) drop-shadow(0 0 14px #f5b7567a)}
+.advent-entrance.is-today img{animation:adventDoorAwake 3.2s ease-in-out infinite alternate}
+@keyframes adventDoorAwake {from{filter:drop-shadow(0 0 2px #ffbe6288)}to{filter:drop-shadow(0 0 8px #ffd37e) drop-shadow(0 0 13px #ffb94c)}}
+.courtyard-scroll-controls{display:none;align-items:center;justify-content:center;gap:14px;padding:9px;background:#142b3b;color:#e9d3aa;font:12px Inter,Arial,sans-serif;text-align:center}
+.courtyard-scroll-controls button{width:42px;height:34px;padding:0;border-radius:10px;background:#24435a;border:1px solid #cca46a;color:#fff1ce;cursor:pointer}
+.courtyard-review-note{padding:13px 12px 18px;margin:0;text-align:center;background:#0a2132;color:#c9b8a0;font:12px/1.6 Inter,Arial,sans-serif}
+@media(max-width:1430px){.courtyard-scroll-controls{display:flex}}
+@media(max-width:800px){.courtyard-stage{min-width:1380px}}
+/* Real-date local review tools — never visible on hosted site. */
+.advent-date-bar{position:relative;z-index:3;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px 24px;padding:11px 14px;background:linear-gradient(110deg,#102536,#1e3645,#102536);border-block:1px solid #d1a66a4d;color:#f8e8c8;font:13px/1.5 Inter,Arial,sans-serif}
+.advent-date-status{display:flex;align-items:center;gap:10px;text-align:center}
+.advent-date-star{color:#ffd78c;font-size:20px;text-shadow:0 0 15px #ffc45c}
+.advent-review-tools{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px}
+.advent-review-tools[hidden]{display:none!important}
+.advent-review-tools label{font-size:12px;color:#f8dfb6}
+#adventPreviewDay{padding:7px 28px 7px 10px;color:#fff4db;background:#173042;border:1px solid #ba915c;border-radius:8px;font:600 13px Inter,Arial,sans-serif;cursor:pointer}
+.preview-pill{padding:4px 8px;border:1px solid #bd985d;border-radius:20px;color:#ffe1a3;letter-spacing:.075em;font:700 9px Inter,Arial,sans-serif}
+/* Activity preview (the real puzzles will be connected later). */
+.advent-dialog{width:min(550px,92vw);max-height:90vh;overflow:auto;background:linear-gradient(#1b3748,#0f2133);color:#f8e9cf;border:2px solid #c99755;border-radius:18px;box-shadow:0 24px 70px #040b12c9;z-index:99}
+.advent-dialog::backdrop{background:#040b16cf;backdrop-filter:blur(6px)}
+.advent-dialog-body{text-align:center;padding:25px}
+.advent-dialog-day{font-size:12px;letter-spacing:.16em;font-weight:bold;color:#f9c57c}
+.advent-dialog h2{margin:10px 0 5px;font:700 clamp(20px,2.3vw,30px) Cinzel,Georgia,serif;color:#fbe3b0}
+.advent-dialog-hint{font-size:13px;opacity:.82;line-height:1.55}
+#advent2026Close{background:#8a633a;color:#fff8e5;border:1px solid #d8b275;border-radius:9px;font-weight:bold;padding:10px 16px}
+/* Full-resolution, frame-free second-click entrance. */
+.advent-focus-dialog,.advent-focus-dialog[open]{position:fixed;inset:0;width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;margin:0;padding:0;overflow:hidden;background:transparent;box-shadow:none;border:0;border-radius:0;color:transparent;z-index:120}
+.advent-focus-dialog:not([open]){display:none}
+.advent-focus-dialog::backdrop{background:rgba(1,7,14,.87);backdrop-filter:blur(9px) saturate(.6)}
+.advent-focus-shell{height:100%;width:100%;position:relative;display:flex;align-items:center;justify-content:center;padding:2.5dvh 2vw}
+.advent-focus-aura{position:absolute;pointer-events:none;left:50%;top:50%;width:min(62vw,680px);height:min(80vh,790px);transform:translate(-50%,-50%);background:radial-gradient(ellipse,#ffd38d3a 0%,#efad5320 40%,transparent 72%);filter:blur(30px)}
+.advent-focus-door{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;width:auto;max-width:96vw;height:auto;max-height:94dvh;appearance:none;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:0!important;margin:0!important;cursor:pointer;overflow:visible;animation:adventBareZoom .55s cubic-bezier(.16,.82,.26,1) both;transform-origin:center}
+#adventFocusImage{display:block;width:auto;max-width:96vw;height:auto;max-height:94dvh;object-fit:contain;user-select:none;-webkit-user-drag:none;pointer-events:none;filter:drop-shadow(0 0 12px #ffd0859e) drop-shadow(0 13px 25px #0009);transition:transform .72s ease,opacity .72s ease,filter .72s ease}
+.advent-focus-door:hover #adventFocusImage{filter:drop-shadow(0 0 15px #fff5cbca) drop-shadow(0 0 30px #fbc66da0) drop-shadow(0 13px 25px #0009)}
+.advent-focus-door:focus-visible{outline:2px solid #fbe3a2!important;outline-offset:8px}
+.advent-open-flare{position:absolute;left:50%;top:50%;z-index:3;pointer-events:none;font:clamp(100px,14vw,200px)/1 Georgia,serif;transform:translate(-50%,-50%) scale(.2);opacity:0;text-shadow:0 0 20px #fff,0 0 70px #ffc062,0 0 140px #ff9c2d;color:#fff7d1}
+.advent-focus-dialog.is-opening #adventFocusImage{opacity:0;transform:scale(1.12);filter:brightness(2) drop-shadow(0 0 36px #ffe5a0)}
+.advent-focus-dialog.is-opening .advent-open-flare{animation:adventMagicalOpen .95s ease-out forwards}
+@keyframes adventMagicalOpen{0%{opacity:0;transform:translate(-50%,-50%) scale(.15)}45%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-50%) scale(3)}}
+@keyframes adventBareZoom{from{opacity:.1;transform:translateY(5vh) scale(.4);filter:blur(7px)}70%{opacity:1;filter:blur(0)}to{opacity:1;transform:translateY(0) scale(1);filter:none}}
+body.advent-2026-review.advent-focus-active{overflow:hidden}
+@media(max-width:680px){.advent-focus-shell{padding:1.5dvh 1vw}#adventFocusImage{max-width:98vw;max-height:96dvh}.advent-focus-door{max-width:98vw;max-height:96dvh}}
+@media(prefers-reduced-motion:reduce){.advent-entrance,.advent-entrance img,.advent-entrance .magical-sparkles{transition:none}#calendar.advent-courtyard{scroll-behavior:auto}.advent-focus-door,.advent-focus-dialog.is-opening .advent-open-flare{animation:none}.advent-entrance.is-today img{animation:none}#adventFocusImage{transition:none}}

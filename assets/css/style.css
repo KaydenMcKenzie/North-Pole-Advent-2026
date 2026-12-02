@@ -1,0 +1,540 @@
+/* ==============================
+   CORE THEME – deep blue winter
+   ============================== */
+:root{
+  --pine:#0f3d3e;
+  --red:#b0182a;
+  --gold:#d4a017;
+  --snow:#f7f7fb;
+  --night:#0b132b;
+
+  --radius:22px;
+  --card-shadow:0 10px 30px rgba(0,0,0,.35);
+  --card-border:rgba(255,255,255,.18);
+}
+
+*{ box-sizing:border-box }
+html,body{ height:100% }
+
+body{
+  margin:0;
+  font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  color:var(--snow);
+  /* deep blue gradient background */
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #153f5a 0, var(--night) 60%) fixed;
+  overflow-x:hidden;
+}
+
+/* Snow canvas behind everything */
+#snowCanvas{
+  position:fixed;
+  inset:0;
+  width:100vw;
+  height:100vh;
+  pointer-events:none;
+  z-index:1;
+}
+
+/* HEADER */
+.site-header{
+  text-align:center;
+  padding:2rem 1rem 1.2rem;
+  position:relative;
+  z-index:2;
+}
+h1{
+  font-family:Cinzel,serif;
+  font-weight:800;
+  letter-spacing:.5px;
+  margin:.25rem 0;
+}
+.subtitle{
+  opacity:.85;
+  margin:.25rem 0 1rem;
+}
+.toolbar{
+  display:inline-flex;
+  gap:.5rem;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+
+button{
+  font:inherit;
+  border:1px solid rgba(255,255,255,.25);
+  background:transparent;
+  color:var(--snow);
+  padding:.5rem .9rem;
+  border-radius:999px;
+  cursor:pointer;
+}
+#snowToggle[aria-pressed="true"],
+#muteToggle[aria-pressed="true"]{
+  box-shadow:0 0 0 2px rgba(212,160,23,.35),
+             0 0 14px rgba(212,160,23,.25) inset;
+}
+
+/* CALENDAR GRID */
+.calendar{
+  position:relative;
+  z-index:2;
+  width:min(1100px, 92vw);
+  margin:1rem auto 3rem;
+  display:grid;
+  gap:18px;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+}
+
+/* =========================================
+   DOOR CARD – rectangular, blue, frosted
+   ========================================= */
+.door{
+  position:relative;
+  display:block;
+  aspect-ratio: 3/4;                 /* keep tall card shape */
+  border-radius:var(--radius);
+  padding:8px;
+  background:
+    radial-gradient(circle at top left, rgba(70,105,140,0.35), rgba(15,35,70,0.9) 65%),
+    linear-gradient(180deg, rgba(20,40,80,0.9), rgba(5,15,35,0.98));
+  border:1px solid var(--card-border);
+  box-shadow:var(--card-shadow);
+  cursor:pointer;
+  transition: transform .16s ease, box-shadow .16s ease, filter .2s ease;
+  outline:2px solid transparent;
+  overflow:hidden;                   /* needed for frost edge */
+}
+
+.door:hover{
+  transform:translateY(-3px);
+  box-shadow:0 14px 40px rgba(0,0,0,.55);
+}
+.door:focus-visible{
+  outline-color:var(--gold);
+}
+.door.locked{
+  filter:grayscale(.55) brightness(.9);
+  cursor:not-allowed;
+}
+.door.done{
+  box-shadow:0 0 0 2px var(--gold), 0 14px 40px rgba(0,0,0,.55);
+}
+
+/* Subtle frost edge */
+.door::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:
+    radial-gradient(circle at 0 0,       rgba(255,255,255,0.22), transparent 55%),
+    radial-gradient(circle at 100% 0,    rgba(255,255,255,0.20), transparent 55%),
+    radial-gradient(circle at 0 100%,    rgba(255,255,255,0.18), transparent 55%),
+    radial-gradient(circle at 100% 100%, rgba(255,255,255,0.16), transparent 55%),
+    linear-gradient(
+      to bottom,
+      rgba(255,255,255,0.16),
+      rgba(255,255,255,0.10),
+      rgba(255,255,255,0.16)
+    );
+  mix-blend-mode:screen;
+  opacity:0.30;
+  z-index:3;
+}
+.door:hover::before{
+  opacity:0.42;
+}
+
+/* INNER CARD CONTENT */
+.door-inner{
+  position:relative;
+  height:100%;
+  width:100%;
+  border-radius:calc(var(--radius) - 6px);
+  background:
+    radial-gradient(circle at 30% 0%, rgba(140,175,220,0.16), rgba(10,25,55,0.96) 70%);
+  padding:6px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+}
+
+/* Number badge */
+.day-badge{
+  position:absolute;
+  top:10px;
+  left:12px;
+  min-width:32px;
+  padding:.2rem .55rem;
+  border-radius:999px;
+  background:rgba(3,9,22,.9);
+  color:#fff;
+  font-family:Cinzel,serif;
+  font-weight:700;
+  font-size:.9rem;
+  text-align:center;
+  box-shadow:0 4px 10px rgba(0,0,0,.4);
+  z-index:4;
+}
+
+/* Door art – fills more of the tile */
+.door-art{
+  width:100%;
+  flex:1;
+  border-radius:18px;
+  padding:4px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.door-art img{
+  max-width:100%;
+  max-height:100%;
+  display:block;
+  border-radius:16px;
+}
+
+/* No "Day X" label under doors */
+.door-label{
+  display:none;
+}
+
+/* DONE checkmark */
+.door.done::after{
+  content:"✓";
+  position:absolute;
+  top:8px;
+  right:10px;
+  background:var(--gold);
+  color:#222;
+  border-radius:999px;
+  padding:.1rem .4rem;
+  font-weight:700;
+  z-index:4;
+}
+
+/* ==============
+   DIALOG
+   ============== */
+dialog{
+  width:min(720px,92vw);
+  border:none;
+  border-radius:18px;
+  padding:0;
+  color:#222;
+  background:#fff;
+  box-shadow:0 16px 40px rgba(0,0,0,.5);
+  z-index:3;
+}
+dialog::backdrop{
+  backdrop-filter: blur(4px) brightness(.85);
+}
+#modal > .close{
+  position:absolute;
+  top:10px; right:10px;
+  border:none;
+  background:#eee;
+  border-radius:999px;
+  width:36px; height:36px;
+  cursor:pointer;
+  font-size:1.1rem;
+}
+#modal h2{
+  margin:0;
+  padding:1.1rem 1.1rem .2rem;
+  font-family:Cinzel,serif;
+}
+#modal #modalContent{
+  padding:.6rem 1.1rem 1.1rem;
+  line-height:1.55;
+}
+.modal-actions{
+  display:flex;
+  gap:.6rem;
+  padding:0 1.1rem 1.2rem;
+}
+.mark-done, .share{
+  margin:0;
+  padding:.6rem 1rem;
+  border-radius:10px;
+  border:1px solid #ddd;
+  background:#fafafa;
+  cursor:pointer;
+  color:#222;
+}
+
+/* FOOTER */
+.site-footer{
+  text-align:center;
+  padding:2rem 1rem;
+  opacity:.7;
+  position:relative;
+  z-index:2;
+}
+
+/* ===============================
+   📱 MOBILE REFINEMENTS
+   =============================== */
+
+/* Under 600px → ~4 columns */
+@media (max-width: 600px){
+  .calendar{
+    grid-template-columns: repeat(4, 1fr);
+    gap:14px;
+  }
+}
+
+/* Under 428px → 3 columns */
+@media (max-width: 428px){
+  .calendar{ grid-template-columns: repeat(3, 1fr); }
+  h1{ font-size: clamp(1.6rem, 6vw, 2rem); }
+}
+
+/* Under 375px → 2 columns; full-width controls */
+@media (max-width: 375px){
+  .calendar{ grid-template-columns: repeat(2, 1fr); gap:12px; }
+  .door{ padding:6px; }
+  .toolbar{ flex-direction:column; }
+  #muteToggle,#snowToggle{ width:100%; text-align:center; }
+  .site-footer{ padding-bottom:1.5rem; }
+}
+
+/* Tiny (~320px) guardrails */
+@media (max-width: 340px){
+  .day-badge{ min-width:30px; font-size:.8rem; }
+  h1{ font-size:1.5rem; }
+}
+/* =====================================
+   2026 NORTH POLE VILLAGE BANNER
+   ===================================== */
+
+.village-banner {
+  width: 100%;
+  max-width: 1920px;
+  margin: 0 auto;
+  position: relative;
+}
+
+.village-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.site-header {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  text-align: center;
+}
+
+.site-header .subtitle {
+  margin: 18px auto 10px;
+  padding: 0 15px;
+  color: #f8e8bf;
+  font-size: 1.1rem;
+}
+
+.site-header .toolbar {
+  margin: 10px auto 24px;
+}
+.village-hotspot {
+  position: absolute;
+  display: block;
+  cursor: pointer;
+  z-index: 5;
+  border-radius: 8px;
+}
+
+.workshop-hotspot {
+  left: 4%;
+  top: 59.5%;
+  width: 14.5%;
+  height: 7%;
+  transform: rotate(-5deg);
+}
+
+/* Magical sparkle effect for village signs */
+
+.village-hotspot {
+  position: absolute;
+  display: block;
+  cursor: pointer;
+  z-index: 5;
+  border-radius: 8px;
+  transition: filter 0.3s ease;
+}
+
+.village-hotspot:hover,
+.village-hotspot:focus-visible {
+  outline: none;
+  background: rgba(255, 215, 100, 0.12);
+  box-shadow:
+    0 0 12px 3px rgba(255, 215, 100, 0.55),
+    0 0 24px 6px rgba(255, 190, 50, 0.25);
+}
+
+/* Sparkling golden stars */
+
+.village-hotspot::before,
+.village-hotspot::after {
+  content: "✦  ✧  ✦  ✧  ✦";
+  position: absolute;
+  left: 0;
+  width: 100%;
+  color: #fff2a6;
+  font-size: 20px;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  text-shadow:
+    0 0 5px #ffffff,
+    0 0 10px #ffd700,
+    0 0 18px #ffb700;
+}
+
+.village-hotspot::before {
+  top: -12px;
+}
+
+.village-hotspot::after {
+  bottom: -12px;
+  font-size: 15px;
+}
+
+.village-hotspot:hover::before,
+.village-hotspot:focus-visible::before {
+  animation: northPoleSparkle 1.3s ease-in-out infinite;
+}
+
+.village-hotspot:hover::after,
+.village-hotspot:focus-visible::after {
+  animation: northPoleSparkle 1.3s ease-in-out 0.5s infinite;
+}
+
+@keyframes northPoleSparkle {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(0.7) translateY(3px);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.15) translateY(-3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .village-hotspot:hover::before,
+  .village-hotspot:hover::after,
+  .village-hotspot:focus-visible::before,
+  .village-hotspot:focus-visible::after {
+    animation: none;
+    opacity: 1;
+  }
+}
+/* =====================================
+   NORTH POLE VILLAGE DESTINATIONS
+   ===================================== */
+
+/* Elf Village */
+.elf-hotspot {
+  left: 6.5%;
+  top: 67%;
+  width: 11%;
+  height: 6.5%;
+  transform: rotate(-4deg);
+}
+
+/* Reindeer Stables */
+.reindeer-hotspot {
+  left: 6%;
+  top: 73.5%;
+  width: 12%;
+  height: 6.5%;
+  transform: rotate(-5deg);
+}
+
+/* Candy Cane Lane */
+.candy-hotspot {
+  left: 7%;
+  top: 79.5%;
+  width: 12%;
+  height: 6.5%;
+  transform: rotate(-5deg);
+}
+
+/* North Pole Gazette */
+.gazette-hotspot {
+  left: 76.5%;
+  top: 55%;
+  width: 14.5%;
+  height: 37%;
+  transform: none;
+}
+
+/* Distinct magical hover colours */
+
+.elf-hotspot:hover,
+.elf-hotspot:focus-visible {
+  box-shadow:
+    0 0 14px 4px rgba(70, 255, 130, 0.6),
+    0 0 28px 7px rgba(25, 190, 90, 0.3);
+}
+
+.elf-hotspot:hover::before,
+.elf-hotspot:hover::after,
+.elf-hotspot:focus-visible::before,
+.elf-hotspot:focus-visible::after {
+  color: #a0ffb0;
+  text-shadow: 0 0 8px #30ff70, 0 0 18px #00b850;
+}
+
+.reindeer-hotspot:hover,
+.reindeer-hotspot:focus-visible {
+  box-shadow:
+    0 0 14px 4px rgba(130, 215, 255, 0.65),
+    0 0 28px 7px rgba(70, 155, 255, 0.3);
+}
+
+.reindeer-hotspot:hover::before,
+.reindeer-hotspot:hover::after,
+.reindeer-hotspot:focus-visible::before,
+.reindeer-hotspot:focus-visible::after {
+  content: "❄  ✧  ❄  ✧  ❄";
+  color: #d8f5ff;
+  text-shadow: 0 0 8px #75caff, 0 0 18px #4ba8ff;
+}
+
+.candy-hotspot:hover,
+.candy-hotspot:focus-visible {
+  box-shadow:
+    0 0 14px 4px rgba(255, 90, 110, 0.6),
+    0 0 28px 7px rgba(255, 220, 220, 0.35);
+}
+
+.candy-hotspot:hover::before,
+.candy-hotspot:hover::after,
+.candy-hotspot:focus-visible::before,
+.candy-hotspot:focus-visible::after {
+  color: #ffb6c1;
+  text-shadow: 0 0 8px #ff3355, 0 0 18px #ffffff;
+}
+
+.gazette-hotspot:hover,
+.gazette-hotspot:focus-visible {
+  box-shadow:
+    0 0 18px 5px rgba(255, 190, 80, 0.5),
+    0 0 35px 9px rgba(255, 215, 130, 0.2);
+}
+
+.gazette-hotspot:hover::before,
+.gazette-hotspot:hover::after,
+.gazette-hotspot:focus-visible::before,
+.gazette-hotspot:focus-visible::after {
+  content: "✒  ✧  ✦  ✧";
+  color: #ffe2a0;
+}

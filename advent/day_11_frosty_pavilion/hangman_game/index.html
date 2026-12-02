@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Frosty Pavilion – Holiday Hangman</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+<section id="scene1" class="scene active" aria-label="Frosty Pavilion establishing scene">
+  <img class="scene-bg" src="assets/scene1.webp" alt="" aria-hidden="true"><div class="stage"><img class="base" src="assets/scene1.webp" alt="The Frosty Pavilion with Frosty in the distance."></div>
+</section>
+<section id="scene2" class="scene" aria-label="Frosty introduction">
+  <img class="scene-bg" src="assets/scene2.webp" alt="" aria-hidden="true"><div class="stage"><img class="base" src="assets/scene2.webp" alt="Frosty introduces Holiday Hangman."><button id="letsPlayHotspot" type="button" aria-label="Let's Play"></button></div>
+</section>
+<section id="game" class="scene" aria-label="Holiday Hangman game">
+  <img class="scene-bg" src="assets/gameboard.webp" alt="" aria-hidden="true">
+  <div class="stage" id="gameStage">
+    <img class="base" src="assets/gameboard.webp" alt="Holiday Hangman game board.">
+    <div id="frostyWindow"><div id="frostyStage" aria-label="Frosty snowman">
+      <img class="frosty-part bottom" src="assets/frosty/bottom.webp" alt="">
+      <img class="frosty-part torso" src="assets/frosty/torso.webp" alt="">
+      <img class="frosty-part arm-left" src="assets/frosty/arm-left.webp" alt="">
+      <img class="frosty-part arm-right" src="assets/frosty/arm-right.webp" alt="">
+      <img class="frosty-part scarf" src="assets/frosty/scarf.webp" alt="">
+      <img class="frosty-part head" src="assets/frosty/head.webp" alt="">
+      <img class="frosty-part eye-left" src="assets/frosty/eye-left.webp" alt="">
+      <img class="frosty-part eye-right" src="assets/frosty/eye-right.webp" alt="">
+      <img class="frosty-part brow-left" src="assets/frosty/eyebrow-left.webp" alt="">
+      <img class="frosty-part brow-right" src="assets/frosty/eyebrow-right.webp" alt="">
+      <img class="frosty-part nose" src="assets/frosty/nose.webp" alt="">
+      <img class="frosty-part hat" src="assets/frosty/hat.webp" alt="">
+    </div></div>
+    <div id="phraseArea"><div id="phraseWords" aria-label="Hidden Christmas phrase"></div></div>
+    <div id="keyboard" aria-label="Letter choices"></div>
+    <button id="hintHotspot" type="button" aria-label="Hint: reveal one letter" title="Hint"></button>
+    <div id="resultPanel" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
+      <div id="resultContent"><h2 id="resultTitle"></h2><p id="resultText"></p><button class="result-btn" id="nextPuzzle" type="button">Next Puzzle</button></div>
+    </div>
+  </div>
+</section>
+<span class="sr-only" aria-live="polite" id="status"></span>
+</div>
+<script src="game.js"></script>
+</body></html>

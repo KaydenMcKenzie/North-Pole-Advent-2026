@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>North Pole Village Square</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111b}
+#viewport{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;overflow:auto;scrollbar-width:none;-ms-overflow-style:none;cursor:grab;touch-action:pan-x pan-y;overscroll-behavior:contain}
+#viewport::-webkit-scrollbar{display:none}
+#viewport.dragging{cursor:grabbing}
+#scene{position:relative;height:100%;width:max-content;margin:0 auto;user-select:none;-webkit-user-select:none}
+#map{display:block;height:100%;width:auto;max-width:none;-webkit-user-drag:none;pointer-events:none}
+.destination-hotspot{position:absolute;z-index:2;display:block;border:0;outline:0;background:transparent;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.destination-hotspot::after{content:"";position:absolute;left:50%;top:50%;width:115%;height:150%;transform:translate(-50%,-50%) scale(.96);border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,245,198,.82) 0%,rgba(255,221,132,.58) 20%,rgba(255,185,84,.30) 42%,rgba(255,159,50,.12) 60%,rgba(255,151,44,0) 78%);filter:blur(8px) saturate(115%);mix-blend-mode:screen;transition:opacity .16s ease,transform .18s ease}
+.destination-hotspot:hover::after,.destination-hotspot:focus-visible::after{opacity:1;transform:translate(-50%,-50%) scale(1.03)}
+.destination-hotspot:focus-visible{outline:2px solid #f5daa0;outline-offset:4px;border-radius:12px}
+.town-square-hotspot{left:52.34%;top:47.66%;width:21.09%;height:9.47%}
+.skating-rink-hotspot{left:18.10%;top:81.20%;width:20.30%;height:8.20%}
+.back-link{position:fixed;z-index:5;top:12px;left:12px;display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid rgba(235,207,139,.72);border-radius:13px;background:rgba(5,18,26,.48);color:#f5daa0;text-decoration:none;font:600 14px/1.1 Georgia,serif;text-shadow:0 1px 3px rgba(0,0,0,.7);opacity:.78;transition:opacity .2s,background .2s;-webkit-tap-highlight-color:transparent}
+.back-link:hover,.back-link:focus-visible{opacity:1;background:rgba(4,22,23,.72)}
+.back-link:focus-visible{outline:2px solid #f5daa0;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.destination-hotspot::after,.back-link{transition:none}}
+</style>
+</head>
+<body>
+<main id="viewport" aria-label="North Pole Village Square. Select Town Square or explore the Village Square map." tabindex="0">
+  <div id="scene">
+    <img id="map" src="village-square.webp" alt="Village Square map showing the festive Town Square and Skating Rink." draggable="false">
+    <a class="destination-hotspot town-square-hotspot" href="../../explore/town-square/index.html" aria-label="Enter the North Pole Town Square" title="Town Square"></a>
+    <a class="destination-hotspot skating-rink-hotspot" href="../../rooms/village-square-skating-rink.html" aria-label="Enter the North Pole Skating Rink" title="Skating Rink"></a>
+  </div>
+</main>
+<a class="back-link" href="../../index.html" aria-label="Return to the Enchanted North Pole map" title="Back to Enchanted Map">← Enchanted Map</a>
+<script>
+(()=>{
+'use strict';
+const view=document.getElementById('viewport');
+let start=null;
+view.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.destination-hotspot,.back-link'))return;
+  if(e.pointerType!=='mouse'||e.button!==0)return;
+  start={x:e.clientX,y:e.clientY,left:view.scrollLeft,top:view.scrollTop};
+  view.classList.add('dragging');view.setPointerCapture(e.pointerId);
+});
+view.addEventListener('pointermove',e=>{if(!start)return;view.scrollLeft=start.left-(e.clientX-start.x);view.scrollTop=start.top-(e.clientY-start.y)});
+function stop(){start=null;view.classList.remove('dragging')}
+view.addEventListener('pointerup',stop);view.addEventListener('pointercancel',stop);view.addEventListener('lostpointercapture',stop);
+})();
+</script>
+</body>
+</html>

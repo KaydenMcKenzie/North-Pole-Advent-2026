@@ -1,0 +1,38 @@
+/* Gazette Pressroom — staged external-asset build */
+.press-hotspot{position:absolute;z-index:9;border:0;padding:0;margin:0;background:transparent;outline:0;cursor:pointer;-webkit-tap-highlight-color:transparent;isolation:isolate}
+.press-hotspot::before,.press-hotspot::after,.detail-hotspot::before,.detail-hotspot::after{content:"";position:absolute;left:50%;top:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.84);transition:opacity .2s ease,transform .2s ease;mix-blend-mode:screen}
+.press-hotspot::before,.detail-hotspot::before{width:118%;height:118%;border-radius:42%;background:radial-gradient(ellipse at center,rgba(255,250,208,.38) 0%,rgba(255,225,120,.34) 32%,rgba(255,185,62,.23) 58%,rgba(255,153,36,0) 100%);filter:blur(15px)}
+.press-hotspot::after,.detail-hotspot::after{width:92%;height:92%;border-radius:44%;background:radial-gradient(ellipse at center,rgba(255,255,238,.28) 0%,rgba(255,228,128,.24) 42%,rgba(255,176,64,0) 100%);filter:blur(10px)}
+.press-hotspot:hover::before,.press-hotspot:hover::after,.press-hotspot:focus-visible::before,.press-hotspot:focus-visible::after,.press-hotspot.touch-active::before,.press-hotspot.touch-active::after,.detail-hotspot:hover::before,.detail-hotspot:hover::after,.detail-hotspot:focus-visible::before,.detail-hotspot:focus-visible::after,.detail-hotspot.touch-active::before,.detail-hotspot.touch-active::after{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.press-hotspot:focus-visible,.detail-hotspot:focus-visible{outline:0}
+
+/* Exact hotspot areas from the user's marked Pressroom panorama. */
+.shelves-inspect{left:4.35%;top:5.87%;width:9.47%;height:64.96%}
+.archives-door{left:25.83%;top:24.49%;width:8.35%;height:50.00%;border-radius:48% 48% 5% 5%/24% 24% 3% 3%}
+.printing-press{left:40.77%;top:14.96%;width:24.46%;height:76.83%}
+.news-board{left:66.70%;top:33.28%;width:15.04%;height:34.75%}
+.exit-door{left:85.99%;top:30.94%;width:8.35%;height:54.84%;clip-path:polygon(0% 27%,6% 14%,20% 4%,43% 0%,65% 3%,85% 12%,100% 27%,100% 100%,0 100%)}
+
+/* Standalone close-ups use the same clean full-screen presentation as the other rooms: no decorative modal frame. */
+.press-detail{position:fixed;inset:0;z-index:110;display:none;align-items:center;justify-content:center;padding:2vh 2vw;background:rgba(0,0,0,.90);cursor:pointer}
+.press-detail.open{display:flex}
+.press-detail-stage{position:relative;width:min(96vw,calc(96vh * 1.501466));aspect-ratio:2048/1364;max-height:96vh;cursor:default}
+.press-detail-stage>img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
+.detail-hotspot{position:absolute;z-index:5;border:0;padding:0;margin:0;background:transparent;outline:0;cursor:pointer;-webkit-tap-highlight-color:transparent;isolation:isolate}
+
+/* Exact blue-box coordinates from the user's shelf reference image. */
+.classified-label{left:9.8633%;top:58.1378%;width:42.0410%;height:21.3343%}
+/* Exact blue-box coordinates from the user's Reindeer Report reference image. */
+.reindeer-report{left:68.8477%;top:4.9853%;width:24.4629%;height:50.1466%}
+.reindeer-report[hidden]{display:none!important}
+
+.message-overlay[hidden]{display:none!important}
+.message-overlay{position:fixed;inset:0;z-index:190;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,10,20,.84)}
+.message-box{width:min(100%,550px);padding:32px 28px;text-align:center;line-height:1.6;background:linear-gradient(145deg,#214536,#10291f);border:3px solid #d8ad55;border-radius:18px;box-shadow:0 0 25px rgba(255,200,80,.5)}
+.message-box h2{margin-top:0;color:#ffe2a0}.message-box p{font-size:18px;color:#f8ebce}.message-box button{padding:12px 25px;background:#8b2424;border:2px solid #d8ad55;border-radius:25px;color:white;font:17px Georgia,serif;cursor:pointer}
+
+@media(max-width:650px){.press-detail{padding:1vh 1vw}.message-box{padding:24px 20px}}
+@media(prefers-reduced-motion:reduce){.press-hotspot::before,.press-hotspot::after,.detail-hotspot::before,.detail-hotspot::after{transition:none}}
+
+/* Printing press is present only on Gazette release dates. */
+.printing-press[hidden]{display:none!important;pointer-events:none!important}

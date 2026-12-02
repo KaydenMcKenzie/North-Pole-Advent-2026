@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#101b17" />
+  <meta name="description" content="North Pole Sorting Disaster — an interactive Christmas adventure." />
+  <title>North Pole Sorting Disaster</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main id="app" class="app">
+    <section id="stage" class="stage" aria-label="Interactive North Pole adventure">
+      <img id="sceneImage" class="scene-image" src="assets/scene-01.webp" alt="The Elf Chambers at the North Pole" draggable="false" />
+      <div id="hotspots" class="hotspots"></div>
+      <div id="entrance" class="entrance" aria-label="Gideon flies into the Elf Chambers" aria-hidden="true">
+        <img class="entrance-bg" src="assets/entrance-room.webp" alt="" draggable="false" />
+        <img class="entrance-perch" src="assets/entrance-perch.webp" alt="" draggable="false" />
+        <img class="flight-pose pose-1" src="assets/gid-pose-01.webp" alt="" draggable="false" />
+        <img class="flight-pose pose-2" src="assets/gid-pose-02.webp" alt="" draggable="false" />
+        <img class="flight-pose pose-3" src="assets/gid-pose-03.webp" alt="" draggable="false" />
+        <img class="flight-pose pose-4" src="assets/gid-pose-04.webp" alt="" draggable="false" />
+        <img class="flight-pose pose-5" src="assets/gid-pose-05.webp" alt="" draggable="false" />
+        <div class="arrival-veil" aria-hidden="true"></div>
+        <div id="flightSparks" class="flight-sparks" aria-hidden="true"></div>
+        <div id="entranceFlash" class="entrance-flash" aria-hidden="true"></div>
+      </div>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      <div id="dialog" class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle" hidden>
+        <div class="parchment">
+          <div class="holly">❧ ✦ ❧</div>
+          <h2 id="dialogTitle">Gideon</h2>
+          <p id="dialogText"></p>
+          <div class="dialog-actions"><button class="dialog-close secondary" type="button" id="dialogCancel" hidden>Keep my guesses</button><button class="dialog-close" type="button" id="dialogClose">Continue</button></div>
+        </div>
+      </div>
+      <div id="hintMenu" class="hint-menu" role="dialog" aria-modal="true" aria-label="Pip’s Little Memory Book" hidden>
+        <div id="memoryCanvas" class="artwork-canvas memory-canvas">
+          <img id="memoryImage" alt="Pip’s Little Memory Book" draggable="false" />
+          <div id="hintTabs" class="memory-items"></div>
+          <button type="button" id="memoryClose" aria-label="Return to Sorting" title="Return to Sorting"></button>
+        </div>
+      </div>
+      <div id="hintArtwork" class="hint-artwork" role="dialog" aria-modal="true" aria-label="Pip’s remembered clue" hidden>
+        <div class="artwork-canvas hint-canvas">
+          <img id="hintImage" alt="" draggable="false" />
+          <button id="hintClose" type="button" aria-label="Return to Sorting" title="Return to Sorting"></button>
+          <button id="hintMemoryReturn" type="button" aria-label="Return to Memories" title="Return to Memories"></button>
+        </div>
+      </div>
+    </section>
+    <p id="screenReaderStatus" class="visually-hidden" aria-live="polite"></p>
+  </main>
+  <script src="game.js"></script>
+  <!-- Connection only: launch at the already-approved Gideon dialogue scene. No scene/game code modified. -->
+  <script>
+    window.__northPole.entranceSkip();
+    // Replay should use the complete original entrance from 51.zip, not the old reconstructed one.
+    playEntrance = function(){ window.location.assign('index.html'); };
+    leaveGame = function(){ window.location.assign('../../../index.html#calendar'); };
+  </script>
+</body>
+</html>

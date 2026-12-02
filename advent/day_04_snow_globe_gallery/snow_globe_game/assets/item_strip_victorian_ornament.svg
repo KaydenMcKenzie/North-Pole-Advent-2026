@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="132" viewBox="0 0 1300 132" preserveAspectRatio="none">
+<defs>
+  <linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">
+    <stop stop-color="#fff0b7"/><stop offset=".27" stop-color="#dba04b"/><stop offset=".5" stop-color="#fff5bc"/><stop offset=".72" stop-color="#aa661d"/><stop offset="1" stop-color="#ffdf83"/>
+  </linearGradient>
+  <linearGradient id="leaf" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#377a51"/><stop offset=".6" stop-color="#11422a"/><stop offset="1" stop-color="#062517"/></linearGradient>
+  <radialGradient id="berry"><stop stop-color="#f66d50"/><stop offset=".7" stop-color="#ad1725"/><stop offset="1" stop-color="#5e0b12"/></radialGradient>
+  <filter id="shadow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="1.2"/></filter>
+</defs>
+<!-- slim inset stamped metal line, leaving room for arrow medallions -->
+<path d="M85 10H1215Q1285 10 1285 58V74Q1285 120 1215 120H85Q15 120 15 74V58Q15 10 85 10Z" fill="none" stroke="#341605" stroke-width="5" opacity=".55"/>
+<path d="M85 9H1215Q1287 9 1287 58V74Q1287 123 1215 123H85Q13 123 13 74V58Q13 9 85 9Z" fill="none" stroke="url(#gold)" stroke-width="2.2" opacity=".97"/>
+<path d="M90 18H1210M90 114H1210" stroke="url(#gold)" stroke-width="1" opacity=".72"/>
+<!-- central Victorian flourish top and bottom, outside icons -->
+<g fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-width="2.3" opacity=".95">
+  <path d="M570 11c18 0 21 6 29 7 9 1 9-6 1-7-7-1-9 7-3 12M730 11c-18 0-21 6-29 7-9 1-9-6-1-7 7-1 9 7 3 12"/>
+  <path d="M606 13c18 0 20 8 44 8s26-8 44-8M625 16c7 0 12-4 25-4s18 4 25 4"/>
+  <path d="M576 119c19 0 20-7 31-7 8 0 8 8 1 8-8 0-11-8-4-11M724 119c-19 0-20-7-31-7-8 0-8 8-1 8 8 0 11-8 4-11"/>
+  <path d="M610 115c16-2 22-9 40-9s24 7 40 9"/>
+</g>
+<g fill="url(#gold)"><path d="M650 6l4 7 8 2-8 2-4 7-4-7-8-2 8-2Z"/><path d="M650 106l4 7 8 2-8 2-4 7-4-7-8-2 8-2Z"/></g>
+<!-- matching baroque gold flourishes on both ends; echo gallery stair railwork -->
+<g id="corner" fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M24 38C36 19 54 19 65 32c11 13 2 25-7 22-12-4-8-14-2-11" stroke-width="3"/>
+  <path d="M19 31C40 5 67 8 77 27c7 14-3 29-18 34" stroke-width="2.5"/>
+  <path d="M24 94C36 113 54 113 65 100c11-13 2-25-7-22-12 4-8 14-2 11" stroke-width="3"/>
+  <path d="M19 101C40 127 67 124 77 105c7-14-3-29-18-34" stroke-width="2.5"/>
+  <path d="M16 53C31 45 45 49 50 60c8 20-10 27-18 20" stroke-width="2.2"/>
+  <path d="M15 79C30 86 44 82 50 72" stroke-width="2.2"/>
+</g>
+<use href="#corner" transform="translate(1300 0) scale(-1 1)"/>
+<!-- holly clusters at interior frame corners -->
+<g id="holly" transform="translate(86 12) rotate(-8)">
+ <g fill="url(#leaf)" stroke="#bca760" stroke-width=".75">
+  <path d="M0 0q7 7 20 3l-4 7 7 4-11 4-8-6z"/>
+  <path d="M2 0q-8 5-20 0l5 9-5 5 12 2 8-8z"/>
+ </g><circle cx="1" cy="10" r="4.5" fill="url(#berry)" stroke="#f6c866" stroke-width=".75"/>
+ <circle cx="8" cy="6" r="4.5" fill="url(#berry)" stroke="#f6c866" stroke-width=".75"/>
+ <circle cx="8" cy="15" r="4.5" fill="url(#berry)" stroke="#f6c866" stroke-width=".75"/>
+</g>
+<use href="#holly" transform="translate(1300 0) scale(-1 1)"/>
+<use href="#holly" transform="translate(0 132) scale(1 -1)"/>
+<use href="#holly" transform="translate(1300 132) scale(-1 -1)"/>
+<!-- gold pinpoints around bar -->
+<g fill="#f8e0a0" opacity=".9"><circle cx="121" cy="14" r="1.2"/><circle cx="1179" cy="14" r="1.2"/><circle cx="121" cy="118" r="1.2"/><circle cx="1179" cy="118" r="1.2"/></g>
+</svg>

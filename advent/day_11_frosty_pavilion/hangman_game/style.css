@@ -1,0 +1,57 @@
+
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08111d}body{font-family:Georgia,"Times New Roman",serif}
+#app{position:relative;width:100vw;height:100vh;overflow:hidden;background:#08111d}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity 850ms ease;display:grid;place-items:center;overflow:hidden}
+.scene.active{opacity:1;visibility:visible;z-index:2}.scene.leaving{opacity:0;visibility:visible;z-index:3}
+.scene-bg{position:absolute;inset:-5%;width:110%;height:110%;object-fit:cover;filter:blur(22px) brightness(.68) saturate(.9);transform:scale(1.03);pointer-events:none}
+.stage{position:relative;width:min(100vw,calc(100vh * 16 / 9));height:min(100vh,calc(100vw * 9 / 16));aspect-ratio:16/9;overflow:hidden;box-shadow:0 0 34px rgba(0,0,0,.3)}
+.stage>.base{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;display:block;user-select:none;-webkit-user-drag:none}
+#letsPlayHotspot{position:absolute;left:50%;top:71.9%;width:27.3%;height:9.7%;border:0;padding:0;background:transparent;border-radius:999px;cursor:pointer}
+#letsPlayHotspot:focus-visible,.letter-btn:focus-visible,#hintHotspot:focus-visible,.result-btn:focus-visible{outline:4px solid rgba(255,255,255,.95);outline-offset:2px}
+#scene2:not(.active) #letsPlayHotspot{pointer-events:none}
+
+/* Frosty: approved placement and original layered artwork. */
+#frostyWindow{position:absolute;left:3.95%;top:21.7%;width:29.5%;height:69.7%;overflow:hidden;pointer-events:none}
+#frostyStage{position:absolute;left:5.4%;top:7.6%;width:89.3%;aspect-ratio:1088/1331;pointer-events:none}
+.frosty-part{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;transform-origin:50% 50%;will-change:transform,opacity;filter:drop-shadow(0 3px 4px rgba(0,0,0,.16))}
+.frosty-part.falling{animation:pieceFall 920ms cubic-bezier(.28,.02,.68,.22) forwards}
+@keyframes pieceFall{0%{transform:translate3d(0,0,0) rotate(0deg);opacity:1}18%{transform:translate3d(calc(var(--dx)*.08),12px,0) rotate(calc(var(--rot)*.18));opacity:1}100%{transform:translate3d(var(--dx),var(--dy),0) rotate(var(--rot));opacity:0}}
+
+/* Dynamic phrase area covers only the baked sample dashes. */
+#phraseArea{position:absolute;left:35.89%;top:35.60%;width:57.42%;height:21.25%;display:flex;align-items:center;justify-content:center;padding:1.5% 2.7%;background:url('assets/phrase-clean.webp') center/100% 100% no-repeat;overflow:hidden;color:#570b0b;text-align:center;pointer-events:none}
+#phraseWords{width:100%;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:clamp(5px,1.05vw,20px) clamp(9px,1.35vw,24px);line-height:1.05}
+.word{display:inline-flex;align-items:flex-end;white-space:nowrap}
+.slot{display:inline-flex;align-items:flex-end;justify-content:center;width:.76em;height:1.18em;margin:0 .055em;border-bottom:.105em solid #680d0d;font-weight:700;font-size:clamp(18px,2.15vw,39px);color:#2a1210;text-shadow:0 1px 0 rgba(255,255,255,.35)}
+.slot.punct{width:.38em;border-bottom:0;margin:0 .02em;color:#5b0b0b}
+#phraseArea.compact .slot{font-size:clamp(15px,1.75vw,32px)}
+#phraseArea.tiny .slot{font-size:clamp(13px,1.48vw,27px)}
+
+/* Invisible letter hotspots aligned over the baked A–Z artwork. */
+#keyboard{position:absolute;inset:0;pointer-events:none}
+.letter-btn{position:absolute;border:0;padding:0;margin:0;background:transparent;border-radius:12%;cursor:pointer;pointer-events:auto;transition:background-color .15s ease,box-shadow .15s ease,filter .15s ease}
+.letter-btn.used{pointer-events:none}
+.letter-btn.correct{background:rgba(20,112,43,.20);box-shadow:inset 0 0 0 3px rgba(225,255,226,.32)}
+.letter-btn.wrong{background:rgba(72,10,10,.38);box-shadow:inset 0 0 0 3px rgba(255,224,224,.18);filter:saturate(.55) brightness(.78)}
+#game:not(.active) .letter-btn,#game:not(.active) #hintHotspot{pointer-events:none}
+
+/* Existing snowflake medallion below Frosty acts as the hint control. */
+#hintHotspot{position:absolute;left:15.7%;top:84.2%;width:6.4%;height:11.1%;border:0;padding:0;background:transparent;border-radius:50%;cursor:pointer}
+#hintHotspot.used{pointer-events:none}
+
+/* End-of-round panel appears only after a win/loss and lives inside the parchment. */
+#resultPanel{position:absolute;left:36.4%;top:27.2%;width:57.7%;height:31.6%;display:none;align-items:center;justify-content:center;text-align:center;padding:2% 4%;background:rgba(250,224,178,.97);border:3px solid rgba(143,79,10,.88);box-shadow:inset 0 0 0 3px rgba(255,249,218,.55),0 7px 18px rgba(70,25,0,.18);border-radius:2.5%;z-index:20;color:#3a180d}
+#resultPanel.show{display:flex}
+#resultContent{max-width:95%}
+#resultTitle{margin:0 0 .35em;font-size:clamp(22px,2.7vw,48px);color:#761010;text-shadow:0 1px 0 #fff3c9}
+#resultText{margin:.2em 0 .75em;font-size:clamp(14px,1.38vw,25px);font-weight:700;line-height:1.25}
+.result-btn{position:relative;border:3px solid #7a3505;border-radius:999px;padding:.5em 1.95em .56em;background:linear-gradient(#d31f17 0%,#a20f0d 54%,#7d0908 100%);color:#fff1be;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(15px,1.45vw,26px);letter-spacing:.01em;cursor:pointer;text-shadow:0 1px 1px rgba(87,17,0,.75);box-shadow:inset 0 2px 0 rgba(255,244,210,.38),inset 0 0 0 3px #efbd43,0 5px 10px rgba(62,20,0,.28);min-width:min(38vw,260px)}
+.result-btn::before,.result-btn::after{content:'✦';position:absolute;top:50%;transform:translateY(-50%);font-size:.8em;color:#ffd86b;text-shadow:0 1px 0 rgba(116,45,0,.5)}
+.result-btn::before{left:.68em}.result-btn::after{right:.68em}
+.result-btn:hover{filter:brightness(1.05)}
+.result-btn:active{transform:translateY(1px)}
+
+.result-btn{display:inline-flex;align-items:center;justify-content:center;width:clamp(180px,32vw,285px);height:clamp(44px,7vw,72px);padding:0 1.2em;border:0;background:transparent url('assets/next_button_red.webp') center/100% 100% no-repeat;color:#fff1be;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:clamp(14px,1.45vw,26px);letter-spacing:.01em;cursor:pointer;text-shadow:0 1px 1px rgba(87,17,0,.75)}
+.result-btn:hover{filter:brightness(1.05)}
+.result-btn:active{transform:translateY(1px)}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+@media(prefers-reduced-motion:reduce){.scene{transition-duration:1ms}.frosty-part.falling{animation-duration:1ms}.letter-btn{transition:none}}

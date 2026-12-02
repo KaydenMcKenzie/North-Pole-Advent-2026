@@ -1,0 +1,205 @@
+*{box-sizing:border-box}
+html{background:#20120c;}
+body{margin:0;background:radial-gradient(ellipse at center,#4b301d,#1d100a 92%);font-family:Georgia,"Times New Roman",serif;color:#3f1f0e}
+.viewport{width:100%;overflow-x:auto;overflow-y:auto;min-height:100vh;padding:10px 0 22px;}
+.wrap{position:relative;margin:0 auto;}
+.stage{position:absolute;left:0;top:0;width:1536px;height:1024px;transform-origin:top left;}
+.master-art{position:absolute;inset:0;display:block;width:1536px;height:1024px;pointer-events:none;user-select:none;-webkit-user-drag:none;}
+.hotspot{position:absolute;z-index:10;padding:0;border:0;border-radius:36px;background:transparent;cursor:pointer;}
+.hotspot:hover{box-shadow:inset 0 0 0 2px rgba(255,222,140,.65),0 0 15px rgba(250,220,150,.55);background:rgba(255,239,195,.12)}
+.hotspot:focus-visible,.cell:focus-visible,.clue:focus-visible{outline:3px solid #167f99;outline-offset:2px}
+#check{left:293px;top:184px;width:312px;height:62px}
+#hint{left:623px;top:184px;width:318px;height:62px}
+#clear{left:958px;top:184px;width:290px;height:62px}
+/* Only cover the printed example, preserving the illustrated gold ribbon. */
+.message{position:absolute;z-index:2;left:241px;top:264px;width:1050px;height:37px;display:flex;justify-content:center;align-items:center;padding:0 12px;text-align:center;border-radius:7px;background:linear-gradient(#ffeac3,#ffe2b0 65%,#f8d7a0);color:#7d2119;font:bold 19px/1.08 Georgia,serif;white-space:nowrap;overflow:hidden}
+#status:empty{display:none}
+#status:not(:empty) ~ #current{display:none}
+#current{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Live puzzle occupies the exact painted opening inside the untouched original frame. */
+.grid-well{position:absolute;left:210px;top:371px;width:565px;height:475px;z-index:4;display:flex;justify-content:center;align-items:center;overflow:hidden;background:linear-gradient(150deg,rgba(85,10,19,.04),rgba(86,7,19,.08)),url('assets/day_03_kitchen_crossword_grid_texture.webp') center/cover no-repeat;}
+.grid-well::before{content:'';position:absolute;inset:0;pointer-events:none;opacity:.32;background:repeating-linear-gradient(0deg,transparent 0px,transparent 21px,rgba(35,0,0,.15) 21px,rgba(35,0,0,.15) 22px),repeating-linear-gradient(90deg,transparent 0px,transparent 21px,rgba(35,0,0,.13) 21px,rgba(35,0,0,.13) 22px)}
+.grid{position:relative;display:grid;grid-template-columns:repeat(27,20.9px)!important;grid-template-rows:repeat(21,20.9px)!important;flex:none;width:max-content;border:0;box-shadow:none;background:transparent;}
+.cell{position:relative;display:flex;align-items:center;justify-content:center;width:20.9px;height:20.9px;border:1px solid #7f5540;background:linear-gradient(145deg,#fffdf6,#fff2d7);color:#3a291e;font:700 14px/1 Georgia,serif;user-select:none;cursor:pointer;touch-action:manipulation;}
+.cell.empty{cursor:default;background:transparent;border:1px solid rgba(58,4,14,.16)}
+.cell.active{background:linear-gradient(#ffe7a9,#f2cd8d);box-shadow:inset 0 0 0 1px #b78339}
+.cell.selected,.cell.selected.active,.cell.selected.right,.cell.selected.wrong{background:#b8e6e6;z-index:2;outline:2px solid #15748c;outline-offset:-2px;box-shadow:inset 0 0 0 1px white}
+.cell.wrong{background:#f4c1b9}.cell.right{background:#d5ecd3}
+.num{position:absolute;top:1px;left:2px;font:bold 8px/1 Georgia,serif;color:#785541}
+.letter{position:relative;top:1px}
+/* Original outside panel is not touched. Replace only sample clues and scrollbar interior. */
+.clue-well{position:absolute;left:890px;top:393px;width:521px;height:458px;z-index:4;overflow:hidden;border-radius:5px;background:linear-gradient(100deg,rgba(255,247,225,.12),rgba(255,247,225,.14)),url('assets/day_03_kitchen_crossword_clue_parchment.webp') center/cover no-repeat;}
+.clues{position:relative;width:100%;height:100%;padding:5px 15px 10px 7px;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:auto;scrollbar-color:#b7782d #fce3b4;}
+.clues::-webkit-scrollbar{width:13px}
+.clues::-webkit-scrollbar-track{border:1px solid #c17a29;border-radius:9px;background:linear-gradient(90deg,#dcaf67,#ffe4ab,#c89444)}
+.clues::-webkit-scrollbar-thumb{border:2px solid #ac641a;border-radius:9px;background:linear-gradient(90deg,#8c370f,#f7c965 50%,#9f4d0d);box-shadow:inset 0 0 0 1px #fff1bb}
+.section{position:sticky;top:0;z-index:2;height:53px;margin:0 21px 3px;background:transparent url('assets/day_03_kitchen_crossword_across_header.webp') center center/320px 53px no-repeat;color:transparent;font-size:0;line-height:0}
+.section:nth-of-type(2){background-image:url('assets/day_03_kitchen_crossword_down_header.webp')}
+.clue{position:relative;min-height:41px;margin:2px 2px 5px 3px;padding:8px 9px 8px 61px;border:0;border-bottom:1px solid rgba(169,108,43,.48);border-radius:9px;box-shadow:inset 0 1px 0 rgba(255,248,231,.8);background:linear-gradient(96deg,rgba(255,249,232,.45),rgba(255,247,224,.68),rgba(255,239,208,.36));cursor:pointer;color:#351a0d;font:700 14px/1.25 Georgia,"Times New Roman",serif;}
+.clue:hover{background:linear-gradient(90deg,#ffe9bd,#fff7db)}
+.clue.on{background:linear-gradient(90deg,#e6e9c9,#d6efed);outline:2px solid #a37237;outline-offset:-2px}
+.clue.correct{box-shadow:inset 3px 0 0 #558a4e}
+.clue.incorrect{box-shadow:inset 3px 0 0 #b8493e}
+.clue strong{position:absolute;left:0;top:50%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;width:59px;height:47px;padding-bottom:1px;background:url('assets/day_03_kitchen_crossword_clue_number_badge.webp') center/59px 47px no-repeat;color:#fff4cf;text-shadow:0 1px 2px #480900;font:700 16px Georgia,serif}
+.clue small{color:#774d2f;font:400 11px Georgia,serif;white-space:nowrap}
+.explore{display:inline-block;color:#8f2311;font:700 11px Georgia,serif;white-space:nowrap;margin-left:3px}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+
+/* Visual-only refinement: illustrated paper rows now sit inside the original frame.
+   The puzzle logic, full artwork, grid, ribbon and buttons are untouched. */
+.clue-well{left:894px;top:397px;width:508px;height:444px;border-radius:3px;background: url('assets/day_03_kitchen_crossword_clue_panel.webp') center / 100% 100% no-repeat;}
+.clues{padding:3px 15px 9px 4px;scrollbar-color:#b77b30 #ffe4b3;}
+.section{height:48px;margin:0 20px 3px;background-size:315px 48px;}
+.clue{min-height:52px;margin:0 3px 1px 2px;padding:10px 12px 10px 70px;border:0;border-radius:0;box-shadow:none;background: url('assets/day_03_kitchen_crossword_clue_row.webp') center / 100% 100% no-repeat;color:#341909;font:700 16px/1.18 Georgia,'Times New Roman',serif;}
+.clue:hover{background: url('assets/day_03_kitchen_crossword_clue_row.webp') center / 100% 100% no-repeat;filter:brightness(1.018);}
+.clue.on{background: url('assets/day_03_kitchen_crossword_clue_row.webp') center / 100% 100% no-repeat;outline:2px solid #5d9fbc;outline-offset:-7px;border-radius:14px;}
+.clue.correct,.clue.incorrect{box-shadow:none;}
+.clue.correct::after,.clue.incorrect::after{content:'';position:absolute;left:61px;top:12px;bottom:11px;width:3px;border-radius:2px;background:#4a8b57;}
+.clue.incorrect::after{background:#b84c40;}
+.clue strong{left:1px;width:65px;height:54px;background-size:65px 54px;font-size:18px;}
+.clue small{font-size:12px;}
+.explore{font-size:11px;}
+
+/* Clue-row spacing/alignment: original artwork and gameplay retained. */
+.clue-well {
+  /* The current parchment fill remains; the illustrated frame is untouched. */
+  background: linear-gradient(rgba(248,236,208,.97),rgba(246,232,201,.97)),url("assets/day_03_kitchen_crossword_clue_parchment.webp") center/cover no-repeat;
+  border-radius:10px;
+  outline:none;
+  box-shadow:none;
+}
+.clues {
+  position:relative;
+  inset:auto;
+  width:100%;height:100%;
+  padding:7px 15px 12px 6px;
+  overflow-x:hidden;
+  overflow-y:auto;
+  background:transparent;
+}
+.section {
+  position:sticky;
+  top:3px;
+  z-index:5;
+  box-sizing:border-box;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  height:41px;
+  width:176px;
+  margin:0 auto 10px;
+  border:3px solid #d3a24f;
+  border-radius:999px;
+  background:linear-gradient(180deg,#b71e22,#941116 48%,#7c0a0f);
+  box-shadow:inset 0 1px 0 rgba(255,240,200,.55),0 2px 2px rgba(92,33,2,.18);
+  color:#fff7db;
+  font:700 18px/1 Georgia,'Times New Roman',serif;
+  text-shadow:0 1px 1px rgba(68,8,0,.7);
+}
+.section:nth-of-type(2) {background:linear-gradient(180deg,#b71e22,#941116 48%,#7c0a0f);}
+.clue {
+  position:relative;
+  box-sizing:border-box;
+  min-height:56px;
+  margin:0 1px 3px 0;
+  padding:11px 12px 10px 75px;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  background:url("assets/day_03_kitchen_crossword_clue_row.webp") center / 100% 100% no-repeat;
+  color:#351b0f;
+  font:700 15px/1.19 Georgia,'Times New Roman',serif;
+  cursor:pointer;
+}
+.clue:hover {
+  background:url("assets/day_03_kitchen_crossword_clue_row.webp") center / 100% 100% no-repeat;
+  filter:brightness(1.012);
+}
+.clue.on {
+  background:url("assets/day_03_kitchen_crossword_clue_row.webp") center / 100% 100% no-repeat;
+  outline:2px solid #5d9fbc;
+  outline-offset:-7px;
+  border-radius:14px;
+}
+.clue strong {
+  position:absolute;
+  top:50%;
+  left:4px;
+  transform:translateY(-50%);
+  width:62px;
+  height:51px;
+  padding-bottom:1px;
+  background-size:62px 51px;
+  font:700 17px/1 Georgia,'Times New Roman',serif;
+}
+.clue small {font-size:12px;line-height:1.15;white-space:nowrap;}
+.explore {font-size:11px;line-height:1.15;white-space:nowrap;}
+.clue.correct,.clue.incorrect {box-shadow:none;}
+.clue.correct::after,.clue.incorrect::after {left:69px;top:13px;bottom:12px;}
+
+/* Clue panel restoration only – the underlying artwork and puzzle are unchanged. */
+.clue-well {
+    background: url("assets/day_03_kitchen_crossword_clue_panel.webp") center / 100% 100% no-repeat !important;
+    box-shadow:none !important;
+    border:none !important;
+    border-radius:3px !important;
+}
+.clues {
+    background:transparent !important;
+}
+.section,
+.section:nth-of-type(2) {
+    position:sticky;
+    top:3px;
+    z-index:5;
+    display:block;
+    width:205px;
+    height:60px;
+    max-width:calc(100% - 28px);
+    margin:0 auto 3px;
+    padding:0;
+    background-color:transparent !important;
+    background-image:url("assets/day_03_kitchen_crossword_clue_row_restored.webp") !important;
+    background-position:center !important;
+    background-size:100% 100% !important;
+    background-repeat:no-repeat !important;
+    border:0 !important;
+    box-shadow:none !important;
+    border-radius:0 !important;
+    outline:0 !important;
+    color:transparent !important;
+    font-size:0 !important;
+    line-height:0 !important;
+    text-shadow:none !important;
+    text-indent:-9999px;
+    overflow:hidden;
+}
+.section:nth-of-type(2) {
+    background-image:url("assets/day_03_kitchen_crossword_clue_number_restored.webp") !important;
+}
+.clue {
+    margin:0 1px 4px 0;
+    box-shadow:none !important;
+    border:none !important;
+}
+.clue.on {outline-offset:-9px;}
+
+
+/* The original game mechanics are unchanged.  The clue samples are replaced in
+   a derivative of the master artwork, so no rectangular HTML backdrop is needed. */
+.clue-well {
+  background:transparent !important;
+  background-color:transparent !important;
+  background-image:none !important;
+  border:none !important;
+  box-shadow:none !important;
+  outline:none !important;
+}
+.clues {background:transparent !important;}
+
+
+/* Keep both decorated headings between clue groups, not over scrolling text. */
+.section, .section:nth-of-type(2) {position:relative !important; top:auto !important;}
+
+
+#kitchenExplore{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:1000;background:#130c07}#kitchenExplore[hidden]{display:none}.explore{cursor:pointer}.explore:focus-visible{outline:2px solid #167f99}body.exploring{overflow:hidden}

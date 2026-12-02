@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Scarlet Noel — Left & Right</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main id="stage" class="stage intro-mode" aria-live="polite">
+    <section id="introScreen" class="screen active" aria-label="Scarlet Noel introduction">
+      <button id="playBtn" class="hotspot intro-play" type="button" aria-label="Let's Play"></button>
+    </section>
+
+    <section id="gameScreen" class="screen" aria-label="Left and Right gift exchange game">
+      <div id="giftToken" class="gift-token" aria-label="Current gift position" role="img">
+        <img src="assets/gift.webp" alt="Wrapped Christmas present" draggable="false" />
+      </div>
+
+      <button id="howToBtn" class="art-button howto-button" type="button">HOW TO PLAY</button>
+
+      <div id="storyScroll" class="story-scroll" tabindex="0" aria-label="Scrollable Left and Right story">
+        <article id="storyText"></article>
+        <div class="story-end">❄ End of Story ❄</div>
+      </div>
+
+      <button id="leftBtn" class="hotspot left-hotspot" type="button" aria-label="Pass gift left"></button>
+      <button id="rightBtn" class="hotspot right-hotspot" type="button" aria-label="Pass gift right"></button>
+      <button id="checkBtn" class="hotspot check-hotspot" type="button" aria-label="Check the winner" disabled></button>
+      <button id="resetBtn" class="hotspot reset-hotspot" type="button" aria-label="Start over"></button>
+
+      <div id="checkDisabledVeil" class="check-disabled" aria-hidden="true"></div>
+      <div id="resultMessage" class="result-message" role="status" aria-live="polite" hidden></div>
+
+      <div id="howToModal" class="modal" hidden>
+        <div class="howto-art-wrap" role="dialog" aria-modal="true" aria-label="How to Play">
+          <img class="howto-art" src="assets/how-to-play-full.webp" alt="How to Play instructions" draggable="false" />
+          <button id="gotItBtn" class="hotspot gotit-hotspot" type="button" aria-label="Got it"></button>
+        </div>
+      </div>
+    </section>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>

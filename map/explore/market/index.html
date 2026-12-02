@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#130c07">
+<title>North Pole Market</title>
+<link rel="stylesheet" href="shared/panorama-room.css">
+</head>
+<body>
+<a class="return-town" href="../town-square/index.html" aria-label="Return to North Pole Town Square" title="Back to Town Square">← Town Square</a>
+<main class="world-view" id="view" aria-label="North Pole Market. Drag, swipe, use the mouse wheel, or use arrow buttons to pan left and right.">
+  <div class="world" id="world">
+    <img class="panorama" src="assets/images/market-panorama.webp" alt="The North Pole Market lined with festive Christmas stalls beneath the aurora." draggable="false" decoding="async" fetchpriority="high">
+    <button class="hotspot" id="hotspot1" type="button" aria-label="Explore the handcrafted toys stall" data-src="assets/images/market-hotspot-1.webp" data-alt="Close-up of the North Pole Market handcrafted toys stall with teddy bears, toy soldiers, trains and wooden toys." style="--left:1.3184%;--top:9.9707%;--width:19.4336%;--height:77.5660%;--aura-x:50%;--aura-y:52%;--aura-w:86%;--aura-h:88%"></button>
+    <button class="hotspot" id="hotspot2" type="button" aria-label="Explore the holiday treasures stall" data-src="assets/images/market-hotspot-2.webp" data-alt="Close-up of the North Pole Market holiday treasures stall with snow globes and Christmas ornaments." style="--left:22.4121%;--top:12.4633%;--width:12.8906%;--height:77.5660%;--aura-x:50%;--aura-y:52%;--aura-w:86%;--aura-h:88%"></button>
+    <button class="hotspot" id="hotspot3" type="button" aria-label="Explore the left rear market stall" data-src="assets/images/market-hotspot-4.webp" data-alt="Close-up of the left rear North Pole Market stall filled with snow globes, ribbons, lanterns and Christmas village decorations." style="--left:35.9863%;--top:30.2053%;--width:7.3242%;--height:32.1114%;--aura-x:50%;--aura-y:52%;--aura-w:92%;--aura-h:88%"></button>
+    <button class="hotspot" id="hotspot4" type="button" aria-label="Explore the right rear market stall" data-src="assets/images/market-hotspot-3.webp" data-alt="Close-up of the right rear North Pole Market stall filled with gingerbread, sweets, ornaments and Christmas goods." style="--left:56.2988%;--top:35.4839%;--width:7.4707%;--height:26.8328%;--aura-x:50%;--aura-y:52%;--aura-w:92%;--aura-h:88%"></button>
+    <button class="hotspot" id="hotspot5" type="button" aria-label="Explore the sweets and treats stall" data-src="assets/images/market-hotspot-5.webp" data-alt="Close-up of the North Pole Market sweets and treats stall filled with Christmas pastries and candies." style="--left:64.5020%;--top:7.4780%;--width:16.4551%;--height:62.9032%;--aura-x:50%;--aura-y:52%;--aura-w:86%;--aura-h:84%"></button>
+    <button class="hotspot" id="hotspot6" type="button" aria-label="Explore the winter goods stall" data-src="assets/images/market-hotspot-6.webp" data-alt="Close-up of the North Pole Market winter goods stall with scarves, blankets, hats and knitted accessories." style="--left:80.5664%;--top:12.4633%;--width:19.4336%;--height:87.5367%;--aura-x:50%;--aura-y:52%;--aura-w:88%;--aura-h:90%"></button>
+  </div>
+  <button class="nav nav-prev" id="prev" type="button" aria-label="Pan left">&#8249;</button>
+  <button class="nav nav-next" id="next" type="button" aria-label="Pan right">&#8250;</button>
+  <div class="hotspot-viewer" id="hotspotViewer" hidden role="dialog" aria-modal="true" aria-label="Market close-up">
+    <img id="hotspotImage" alt="" draggable="false" decoding="async">
+  </div>
+</main>
+<script src="shared/panorama-room.js" defer></script>
+</body>
+</html>

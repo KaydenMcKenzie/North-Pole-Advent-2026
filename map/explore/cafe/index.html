@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#130c07">
+<title>North Pole Café</title>
+<link rel="stylesheet" href="shared/panorama-room.css">
+</head>
+<body>
+<a class="return-town" href="../town-square/index.html" aria-label="Return to North Pole Town Square" title="Back to Town Square">← Town Square</a>
+<main class="world-view" id="view" aria-label="North Pole Café. Drag, swipe, use the mouse wheel, or use arrow buttons to pan left and right.">
+  <div class="world" id="world">
+    <img class="panorama" src="assets/images/cafe-panorama.webp" alt="A warm North Pole Café with red velvet chairs, a fireplace, snowy village windows and a festive pastry counter." draggable="false" decoding="async" fetchpriority="high">
+    <button class="hotspot" id="hotspot1" type="button" aria-label="Explore the fireplace chair and sleeping orange cat" data-src="assets/images/cafe-hotspot-1.webp" data-alt="Close-up of an orange cat sleeping in a leather chair beside the glowing fireplace" style="--left:0%;--top:45.1613%;--width:12.4023%;--height:54.8387%;--aura-x:50%;--aura-y:55%;--aura-w:88%;--aura-h:82%"></button>
+    <button class="hotspot" id="hotspot2" type="button" aria-label="Explore the Café pastry counter and menu" data-src="assets/images/cafe-hotspot-2.webp" data-alt="Close-up of the North Pole Café pastry display, hot drink service and Café menu" style="--left:70.8984%;--top:16.8622%;--width:29.1016%;--height:50.8798%;--aura-x:54%;--aura-y:52%;--aura-w:82%;--aura-h:72%"></button>
+  </div>
+  <button class="nav nav-prev" id="prev" type="button" aria-label="Pan left">&#8249;</button>
+  <button class="nav nav-next" id="next" type="button" aria-label="Pan right">&#8250;</button>
+  <div class="hotspot-viewer" id="hotspotViewer" hidden role="dialog" aria-modal="true" aria-label="Café close-up">
+    <img id="hotspotImage" alt="" draggable="false" decoding="async">
+  </div>
+</main>
+<script src="shared/panorama-room.js" defer></script>
+</body>
+</html>

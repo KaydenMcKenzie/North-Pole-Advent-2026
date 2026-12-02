@@ -1,0 +1,323 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>North Pole — Snow Globe Gallery</title>
+<style>
+  :root {color-scheme:dark;}
+  * {box-sizing:border-box;}
+  html,body {margin:0;width:100%;height:100%;overflow:hidden;background:#090f1b;}
+  body {font-family:Georgia,serif;}
+  .gallery {
+    position:relative;
+    width:100%;height:100vh;height:100dvh;
+    overflow:hidden; isolation:isolate;
+  }
+  .viewport {
+    width:100%;height:100%;overflow-x:auto;overflow-y:hidden;
+    overscroll-behavior:contain;
+    touch-action:pan-x;
+    scrollbar-width:none;
+    cursor:grab;
+    outline:none;
+  }
+  .viewport::-webkit-scrollbar{display:none;}
+  .viewport.is-dragging {cursor:grabbing;user-select:none;}
+  .stage {
+    position:relative;height:100%;width:auto;
+    aspect-ratio:2048 / 682;
+    flex:none;
+  }
+  .scene-art {
+    width:100%;height:100%;display:block;
+    pointer-events:none;user-select:none;
+  }
+  .hotspot-layer {
+    position:absolute;inset:0;width:100%;height:100%;
+    display:block;overflow:visible;
+    pointer-events:none;
+  }
+  .globe {pointer-events:all;cursor:pointer;outline:none;}
+  .globe .hit {fill:rgba(255,255,255,.001);stroke:none;}
+  /* Soft, feathered light blooms; never a crisp circle or visible hitbox. */
+  .globe .halo-outer {
+    fill:none;stroke:#ffe3a0;stroke-width:23;
+    opacity:0;filter:url(#gallery-haze);
+    pointer-events:none;
+    transition:opacity .22s ease;
+  }
+  .globe .halo-inner {
+    fill:url(#gallery-bloom);stroke:none;
+    opacity:0;filter:url(#gallery-soften);
+    pointer-events:none;
+    transition:opacity .22s ease;
+  }
+  .globe:is(:hover,:focus-visible,.is-selected) .halo-outer {opacity:.89;}
+  .globe:is(:hover,:focus-visible,.is-selected) .halo-inner {opacity:.94;}
+  .globe.is-selected .halo-outer {stroke:#ffe3a0;}
+  @media (prefers-reduced-motion:reduce){
+    .globe .halo-outer,.globe .halo-inner{transition:none;}
+  }
+
+  /* Completion badge: appears only after all four objects in that globe are found. */
+  .globe .completion-badge {
+    opacity:0;pointer-events:none;
+    filter:drop-shadow(0 2px 5px rgba(0,0,0,.85));
+  }
+  .globe.is-complete .completion-badge {opacity:1;}
+  .globe .completion-badge circle {fill:#167c40;stroke:#ffedae;stroke-width:3.3;}
+  .globe .completion-badge path {
+    fill:none;stroke:#fff;stroke-width:4.5;
+    stroke-linecap:round;stroke-linejoin:round;
+  }
+  .scroll-arrow {
+    position:absolute;z-index:2;top:50%;transform:translateY(-50%);
+    display:grid;place-items:center;
+    width:45px;height:66px;
+    padding:0;border:1px solid rgba(255,228,156,.38);
+    border-radius:9px;
+    background:rgba(22,22,25,.45);
+    color:#f3d992;font:40px/1 Georgia,serif;
+    text-shadow:0 1px 5px #150b05;
+    cursor:pointer;
+    opacity:.8;
+    transition:opacity .15s,background .15s;
+  }
+  .scroll-arrow:hover,.scroll-arrow:focus-visible{opacity:1;background:rgba(40,27,21,.72);}
+  .scroll-arrow:disabled{opacity:0;pointer-events:none;}
+  .scroll-arrow.left{left:max(10px,env(safe-area-inset-left));}
+  .scroll-arrow.right{right:max(10px,env(safe-area-inset-right));}
+  @media (max-width:600px) {
+    .scroll-arrow{width:32px;height:52px;font-size:28px;opacity:.65;}
+  }
+</style>
+</head>
+<body>
+<main class="gallery" aria-label="The Snow Globe Gallery">
+  <div class="viewport" id="viewport" tabindex="0" aria-label="Scrollable panorama of the Snow Globe Gallery; drag, swipe or use arrow keys to explore">
+    <div class="stage" id="stage">
+      <img class="scene-art" src="assets/PM_004_SNOW_GLOBE_GALLERY_MASTER.webp" alt="The ornate Victorian North Pole Snow Globe Gallery" draggable="false">
+      <svg class="hotspot-layer" viewBox="0 0 2048 682" xmlns="http://www.w3.org/2000/svg" aria-label="Eleven interactive snow globes">
+        <defs>
+          <filter id="gallery-haze" x="-120%" y="-120%" width="340%" height="340%"><feGaussianBlur stdDeviation="12"/></filter>
+          <filter id="gallery-soften" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="4"/></filter>
+          <radialGradient id="gallery-bloom">
+            <stop offset="0%" stop-color="#fff4c7" stop-opacity=".08"/>
+            <stop offset="48%" stop-color="#ffe09c" stop-opacity=".12"/>
+            <stop offset="73%" stop-color="#ffd07c" stop-opacity=".26"/>
+            <stop offset="100%" stop-color="#ffd07c" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <!-- Positions are relative to the original, unmodified 2048 by 682 pixel artwork. -->
+        <!-- Globe 01 and Globe 02 open their scenes; the other positions remain unchanged. -->
+        <g class="globe" data-globe="01" role="button" tabindex="0" aria-label="Select snow globe 1" aria-pressed="false">
+          <circle class="halo-outer" cx="93" cy="299" r="35"/>
+          <circle class="halo-inner" cx="93" cy="299" r="35"/>
+          <circle class="hit" cx="93" cy="299" r="35"/>
+        </g>
+        <g class="globe" data-globe="02" role="button" tabindex="0" aria-label="Select snow globe 2" aria-pressed="false">
+          <circle class="halo-outer" cx="122" cy="444" r="55"/>
+          <circle class="halo-inner" cx="122" cy="444" r="55"/>
+          <circle class="hit" cx="122" cy="444" r="55"/>
+        </g>
+        <g class="globe" data-globe="03" role="button" tabindex="0" aria-label="Select snow globe 3" aria-pressed="false">
+          <circle class="halo-outer" cx="246" cy="494" r="55"/>
+          <circle class="halo-inner" cx="246" cy="494" r="55"/>
+          <circle class="hit" cx="246" cy="494" r="55"/>
+        </g>
+        <g class="globe" data-globe="04" role="button" tabindex="0" aria-label="Select snow globe 4" aria-pressed="false">
+          <circle class="halo-outer" cx="404" cy="441" r="54"/>
+          <circle class="halo-inner" cx="404" cy="441" r="54"/>
+          <circle class="hit" cx="404" cy="441" r="54"/>
+        </g>
+        <g class="globe" data-globe="05" role="button" tabindex="0" aria-label="Select snow globe 5" aria-pressed="false">
+          <circle class="halo-outer" cx="470" cy="348" r="25"/>
+          <circle class="halo-inner" cx="470" cy="348" r="25"/>
+          <circle class="hit" cx="470" cy="348" r="25"/>
+        </g>
+        <g class="globe" data-globe="06" role="button" tabindex="0" aria-label="Select snow globe 6" aria-pressed="false">
+          <circle class="halo-outer" cx="682" cy="356" r="37"/>
+          <circle class="halo-inner" cx="682" cy="356" r="37"/>
+          <circle class="hit" cx="682" cy="356" r="37"/>
+        </g>
+        <g class="globe" data-globe="07" role="button" tabindex="0" aria-label="Select snow globe 7" aria-pressed="false">
+          <circle class="halo-outer" cx="995" cy="310" r="118"/>
+          <circle class="halo-inner" cx="995" cy="310" r="118"/>
+          <circle class="hit" cx="995" cy="310" r="118"/>
+        </g>
+        <g class="globe" data-globe="08" role="button" tabindex="0" aria-label="Select snow globe 8" aria-pressed="false">
+          <circle class="halo-outer" cx="1565" cy="298" r="35"/>
+          <circle class="halo-inner" cx="1565" cy="298" r="35"/>
+          <circle class="hit" cx="1565" cy="298" r="35"/>
+        </g>
+        <g class="globe" data-globe="09" role="button" tabindex="0" aria-label="Select snow globe 9" aria-pressed="false">
+          <circle class="halo-outer" cx="233" cy="256" r="34"/>
+          <circle class="halo-inner" cx="233" cy="256" r="34"/>
+          <circle class="hit" cx="233" cy="256" r="34"/>
+        </g>
+        <g class="globe" data-globe="10" role="button" tabindex="0" aria-label="Select snow globe 10" aria-pressed="false">
+          <circle class="halo-outer" cx="1838" cy="397" r="35"/>
+          <circle class="halo-inner" cx="1838" cy="397" r="35"/>
+          <circle class="hit" cx="1838" cy="397" r="35"/>
+        </g>
+        <g class="globe" data-globe="11" role="button" tabindex="0" aria-label="Select snow globe 11" aria-pressed="false">
+          <circle class="halo-outer" cx="1940" cy="540" r="63"/>
+          <circle class="halo-inner" cx="1940" cy="540" r="63"/>
+          <circle class="hit" cx="1940" cy="540" r="63"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <button type="button" class="scroll-arrow left" id="scrollLeft" aria-label="Scroll gallery left">&#8249;</button>
+  <button type="button" class="scroll-arrow right" id="scrollRight" aria-label="Scroll gallery right">&#8250;</button>
+</main>
+<script src="progress.js"></script>
+<script>
+// A fresh launch has no run token. A scene return carries its current run.
+
+(()=>{
+  'use strict';
+  const viewport=document.getElementById('viewport');
+  const stage=document.getElementById('stage');
+  const prev=document.getElementById('scrollLeft');
+  const next=document.getElementById('scrollRight');
+  const globes=[...document.querySelectorAll('.globe')];
+  // Reuse the game's canonical item IDs and existing shared saved-progress state.
+  const sceneItems=Object.freeze({
+    '01': [27, 28, 1, 12],
+    '02': [26, 44, 22, 10],
+    '03': [23, 25, 7, 17],
+    '04': [43, 24, 9, 8],
+    '05': [29, 30, 21, 16],
+    '06': [36, 38, 6, 4],
+    '07': [35, 37, 20, 19],
+    '08': [39, 40, 18, 13],
+    '09': [41, 42, 15, 5],
+    '10': [33, 34, 11, 3],
+    '11': [31, 32, 14, 2]
+  });
+  const SVG_NS='http://www.w3.org/2000/svg';
+  // Add small green-and-gold badges inside the existing globe SVG groups.
+  // The badges have pointer-events:none and never change the clickable globe geometry.
+  for(const globe of globes){
+    const hit=globe.querySelector('.hit');
+    const x=Number(hit.getAttribute('cx'));
+    const y=Number(hit.getAttribute('cy'));
+    const r=Number(hit.getAttribute('r'));
+    const badgeSize=Math.max(10,Math.min(24,r*.31));
+    const badge=document.createElementNS(SVG_NS,'g');
+    badge.setAttribute('class','completion-badge');
+    badge.setAttribute('aria-hidden','true');
+    badge.setAttribute('transform',`translate(${x+r*.47} ${y+r*.47}) scale(${badgeSize/18})`);
+    const circle=document.createElementNS(SVG_NS,'circle');
+    circle.setAttribute('r','18');
+    const check=document.createElementNS(SVG_NS,'path');
+    check.setAttribute('d','M -9 0 L -2 7 L 10 -8');
+    badge.append(circle,check);
+    globe.appendChild(badge);
+  }
+  function updateCompletionBadges(){
+    const found=window.NorthPoleSeekFind?.found() || new Set();
+    for(const globe of globes){
+      const ids=sceneItems[globe.dataset.globe];
+      const count=ids.filter(id=>found.has(id)).length;
+      const complete=count===ids.length;
+      globe.classList.toggle('is-complete',complete);
+      const number=Number(globe.dataset.globe);
+      globe.setAttribute('aria-label',complete
+        ? `Snow globe ${number} — complete, all four items found. Open again.`
+        : `Snow globe ${number} — ${count} of 4 items found. Open scene.`);
+    }
+  }
+  updateCompletionBadges();
+  document.addEventListener('northpole:seekfind-progress',updateCompletionBadges);
+  window.addEventListener('storage',updateCompletionBadges);
+  window.addEventListener('pageshow',updateCompletionBadges);
+  let active=null;
+  let centered=false;
+  function updateArrows(){
+    const max=Math.max(0,viewport.scrollWidth-viewport.clientWidth);
+    prev.disabled=viewport.scrollLeft<=2;
+    next.disabled=viewport.scrollLeft>=max-2;
+  }
+  function centerInitial(){
+    if(centered)return;
+    // Open on the Gallery's large central snow globe, rather than on an edge.
+    const centerTarget=995/2048*stage.getBoundingClientRect().width;
+    viewport.scrollLeft=Math.max(0,centerTarget-viewport.clientWidth/2);
+    centered=true;
+    updateArrows();
+  }
+  function selectGlobe(element){
+    if(active) {active.classList.remove('is-selected');active.setAttribute('aria-pressed','false');}
+    active=element;
+    active.classList.add('is-selected');
+    active.setAttribute('aria-pressed','true');
+    // Scenes 01 and 02 are connected; the other globes retain their approved behaviour.
+    if(element.dataset.globe==='01') window.NorthPoleSeekFind.navigate('christmas-express.html');
+    if(element.dataset.globe==='02') window.NorthPoleSeekFind.navigate('christmas-village.html');
+    if(element.dataset.globe==='03') window.NorthPoleSeekFind.navigate('ice-rink.html');
+    if(element.dataset.globe==='04') window.NorthPoleSeekFind.navigate('village-square.html');
+    if(element.dataset.globe==='05') window.NorthPoleSeekFind.navigate('cozy-den.html');
+    if(element.dataset.globe==='06') window.NorthPoleSeekFind.navigate('snowman-village.html');
+    if(element.dataset.globe==='07') window.NorthPoleSeekFind.navigate('forest.html');
+    if(element.dataset.globe==='08') window.NorthPoleSeekFind.navigate('sugarplum-bakery.html');
+    if(element.dataset.globe==='09') window.NorthPoleSeekFind.navigate('forgotten-toyshop.html');
+    if(element.dataset.globe==='10') window.NorthPoleSeekFind.navigate('alpine-village.html');
+    if(element.dataset.globe==='11') window.NorthPoleSeekFind.navigate('candy-lane.html');
+  }
+  globes.forEach(g=>{
+    g.addEventListener('click',e=>{if(!drag.moved){selectGlobe(g);} e.stopPropagation();});
+    g.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();selectGlobe(g);}
+    });
+  });
+  const drag={down:false,startX:0,scrollAtStart:0,moved:false,id:null};
+  viewport.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='touch'||e.button!==0)return;
+    drag.down=true;drag.startX=e.clientX;drag.scrollAtStart=viewport.scrollLeft;
+    drag.moved=false;drag.id=e.pointerId;
+  });
+  viewport.addEventListener('pointermove',e=>{
+    if(!drag.down||e.pointerId!==drag.id)return;
+    const dx=e.clientX-drag.startX;
+    if(Math.abs(dx)>8){
+      if(!drag.moved){drag.moved=true;viewport.classList.add('is-dragging');viewport.setPointerCapture?.(e.pointerId);}
+      viewport.scrollLeft=drag.scrollAtStart-dx;
+      updateArrows();
+    }
+  });
+  function endDrag(){
+    drag.down=false;
+    viewport.classList.remove('is-dragging');
+    // Reset on the next task so the post-drag synthetic click cannot select a globe.
+    setTimeout(()=>{drag.moved=false;},0);
+  }
+  viewport.addEventListener('pointerup',endDrag);
+  viewport.addEventListener('pointercancel',endDrag);
+  viewport.addEventListener('lostpointercapture',endDrag);
+  viewport.addEventListener('wheel',e=>{
+    if(viewport.scrollWidth<=viewport.clientWidth)return;
+    const amount=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+    if(amount!==0){e.preventDefault();viewport.scrollLeft+=amount;updateArrows();}
+  },{passive:false});
+  viewport.addEventListener('keydown',e=>{
+    if(e.target!==viewport)return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault();viewport.scrollBy({left:(e.key==='ArrowLeft'?-1:1)*Math.max(160,viewport.clientWidth*.28),behavior:'smooth'});
+    }
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&active){active.classList.remove('is-selected');active.setAttribute('aria-pressed','false');active=null;}
+  });
+  prev.addEventListener('click',()=>viewport.scrollBy({left:-Math.max(200,viewport.clientWidth*.5),behavior:'smooth'}));
+  next.addEventListener('click',()=>viewport.scrollBy({left:Math.max(200,viewport.clientWidth*.5),behavior:'smooth'}));
+  viewport.addEventListener('scroll',updateArrows,{passive:true});
+  window.addEventListener('resize',updateArrows);
+  const art=document.querySelector('.scene-art');
+  if(art.complete){requestAnimationFrame(centerInitial);}else{art.addEventListener('load',centerInitial,{once:true});}
+})();
+</script>
+</body>
+</html>

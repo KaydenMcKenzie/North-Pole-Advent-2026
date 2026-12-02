@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#130c07">
+<title>Private Sitting Room &amp; Parlour</title>
+<link rel="stylesheet" href="shared/panorama-room.css">
+</head>
+<body>
+<a class="return-parent" href="../../maps/grand-residence/index.html" aria-label="Return to the North Pole Grand Residence" title="Back to Grand Residence">← Grand Residence</a>
+<main class="world-view" id="view" aria-label="Private Sitting Room and Parlour. Drag, swipe, use the mouse wheel, or use arrow buttons to pan left and right.">
+  <div class="world" id="world">
+    <img class="panorama" src="assets/images/private-sitting-room-panorama.webp" alt="The private sitting room and parlour in the North Pole Grand Residence, decorated for Christmas with red velvet seating, green armchairs, bookshelves, fireplace and aurora windows." draggable="false" decoding="async" fetchpriority="high">
+    <button class="hotspot" id="hotspot1" type="button" aria-label="Explore the framed Santa family portrait" data-src="assets/images/private-sitting-room-hotspot-1.webp" data-alt="Close-up of the ornate framed Christmas portrait showing Santa with two children and a dog." style="--left:20.9961%;--top:13.7830%;--width:5.9082%;--height:28.0059%;--aura-x:50%;--aura-y:50%;--aura-w:88%;--aura-h:90%"></button>
+    <button class="hotspot" id="hotspot2" type="button" aria-label="Explore the Christmas tea table" data-src="assets/images/private-sitting-room-hotspot-2.webp" data-alt="Close-up looking down at the Christmas tea table with teapot, cups, cookies, pastries and candle centerpiece." style="--left:39.4531%;--top:51.1730%;--width:16.1621%;--height:31.6716%;--aura-x:50%;--aura-y:52%;--aura-w:92%;--aura-h:82%"></button>
+    <button class="hotspot" id="hotspot3" type="button" aria-label="Explore the decorated bookcase" data-src="assets/images/private-sitting-room-hotspot-3.webp" data-alt="Close-up of the decorated bookcase with Christmas books, snow globes, clock, lamp, nutcracker and miniature village." style="--left:55.6641%;--top:16.1290%;--width:7.4219%;--height:34.7507%;--aura-x:50%;--aura-y:50%;--aura-w:86%;--aura-h:92%"></button>
+  </div>
+  <button class="nav nav-prev" id="prev" type="button" aria-label="Pan left">&#8249;</button>
+  <button class="nav nav-next" id="next" type="button" aria-label="Pan right">&#8250;</button>
+  <div class="hotspot-viewer" id="hotspotViewer" hidden role="dialog" aria-modal="true" aria-label="Private Sitting Room close-up">
+    <img id="hotspotImage" alt="" draggable="false" decoding="async">
+  </div>
+</main>
+<script src="shared/panorama-room.js" defer></script>
+</body>
+</html>

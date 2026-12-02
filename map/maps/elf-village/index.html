@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>North Pole Elf Village</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#07111b}
+#viewport{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;overflow:auto;scrollbar-width:none;-ms-overflow-style:none;cursor:grab;touch-action:pan-x pan-y;overscroll-behavior:contain}
+#viewport::-webkit-scrollbar{display:none}
+#viewport.dragging{cursor:grabbing}
+#scene{position:relative;height:100%;width:max-content;margin:0 auto;user-select:none;-webkit-user-select:none}
+#map{display:block;height:100%;width:auto;max-width:none;-webkit-user-drag:none;pointer-events:none}
+.destination-hotspot{position:absolute;z-index:2;display:block;border:0;outline:0;background:transparent;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.destination-hotspot::after{content:"";position:absolute;left:50%;top:50%;width:115%;height:130%;transform:translate(-50%,-50%) scale(.96);border-radius:50%;pointer-events:none;opacity:0;background:radial-gradient(ellipse at center,rgba(255,245,198,.82) 0%,rgba(255,221,132,.58) 20%,rgba(255,185,84,.30) 42%,rgba(255,159,50,.12) 60%,rgba(255,151,44,0) 78%);filter:blur(8px) saturate(115%);mix-blend-mode:screen;transition:opacity .16s ease,transform .18s ease}
+.destination-hotspot:hover::after,.destination-hotspot:focus-visible::after{opacity:1;transform:translate(-50%,-50%) scale(1.03)}
+.destination-hotspot:focus-visible{outline:2px solid #f5daa0;outline-offset:3px;border-radius:12px}
+
+.cottage-1{left:7.5%;top:18.5%;width:13.5%;height:17.0%}
+.cottage-2{left:23.0%;top:20.5%;width:12.0%;height:16.0%}
+.cottage-3{left:38.5%;top:24.5%;width:11.0%;height:20.0%}
+.cottage-4{left:26.5%;top:38.0%;width:13.0%;height:17.5%}
+.cottage-5{left:5.5%;top:42.0%;width:19.0%;height:20.0%}
+.cottage-6{left:70.5%;top:63.0%;width:24.0%;height:27.0%}
+.common-room-hotspot{left:55.0%;top:15.0%;width:38.5%;height:46.5%}
+.village-square-hotspot{left:3.0%;top:67.0%;width:31.0%;height:29.0%}
+.back-link{position:fixed;z-index:5;top:12px;left:12px;display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid rgba(235,207,139,.72);border-radius:13px;background:rgba(5,18,26,.48);color:#f5daa0;text-decoration:none;font:600 14px/1.1 Georgia,serif;text-shadow:0 1px 3px rgba(0,0,0,.7);opacity:.78;transition:opacity .2s,background .2s;-webkit-tap-highlight-color:transparent}
+.back-link:hover,.back-link:focus-visible{opacity:1;background:rgba(4,22,23,.72)}
+.back-link:focus-visible{outline:2px solid #f5daa0;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.destination-hotspot::after,.back-link{transition:none}}
+</style>
+</head>
+<body>
+<main id="viewport" aria-label="North Pole Elf Village. Select one of six cottages, enter the Common Room, or return through the Village Square gate." tabindex="0">
+  <div id="scene">
+    <img id="map" src="elf-village.webp" alt="Elf Village map with cottages, the Common Room and the Village Square gate." draggable="false">
+    <a class="destination-hotspot cottage-1" href="../../explore/elf-cottages/interior-1.html" aria-label="Enter Elf Cottage 1" title="Elf Cottage 1"></a>
+    <a class="destination-hotspot cottage-2" href="../../explore/elf-cottages/interior-2.html" aria-label="Enter Elf Cottage 2" title="Elf Cottage 2"></a>
+    <a class="destination-hotspot cottage-3" href="../../explore/elf-cottages/interior-3.html" aria-label="Enter Elf Cottage 3" title="Elf Cottage 3"></a>
+    <a class="destination-hotspot cottage-4" href="../../explore/elf-cottages/interior-4.html" aria-label="Enter Elf Cottage 4" title="Elf Cottage 4"></a>
+    <a class="destination-hotspot cottage-5" href="../../explore/elf-cottages/interior-5.html" aria-label="Enter Elf Cottage 5" title="Elf Cottage 5"></a>
+    <a class="destination-hotspot cottage-6" href="../../explore/elf-cottages/interior-6.html" aria-label="Enter Elf Cottage 6" title="Elf Cottage 6"></a>
+    <a class="destination-hotspot common-room-hotspot" href="../../rooms/common-room.html" aria-label="Enter the North Pole Common Room" title="Common Room"></a>
+    <a class="destination-hotspot village-square-hotspot" href="../village-square/index.html" aria-label="Go to Village Square" title="Village Square"></a>
+  </div>
+</main>
+<a class="back-link" href="../../index.html" aria-label="Return to the Enchanted North Pole map" title="Back to Enchanted Map">← Enchanted Map</a>
+<script>
+(()=>{
+'use strict';
+const view=document.getElementById('viewport');
+let start=null;
+view.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.destination-hotspot,.back-link'))return;
+  if(e.pointerType!=='mouse'||e.button!==0)return;
+  start={x:e.clientX,y:e.clientY,left:view.scrollLeft,top:view.scrollTop};
+  view.classList.add('dragging');view.setPointerCapture(e.pointerId);
+});
+view.addEventListener('pointermove',e=>{if(!start)return;view.scrollLeft=start.left-(e.clientX-start.x);view.scrollTop=start.top-(e.clientY-start.y)});
+function stop(){start=null;view.classList.remove('dragging')}
+view.addEventListener('pointerup',stop);view.addEventListener('pointercancel',stop);view.addEventListener('lostpointercapture',stop);
+})();
+</script>
+</body>
+</html>

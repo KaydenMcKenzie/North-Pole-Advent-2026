@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>North Pole Library Cryptogram</title>
+<link rel="stylesheet" href="day_05_library_cryptogram.css">
+</head>
+<body>
+<section id="introScreen" class="screen" aria-label="Archibald Parchment welcomes players to the Grand North Pole Library">
+  <div id="introStage" class="stage">
+    <img src="assets/day_05_library_original_intro.webp" alt="Archibald Parchment welcomes visitors to the Grand North Pole Library and invites them to begin.">
+    <button id="playHotspot" class="hotspot" type="button" aria-label="Let's Play"></button>
+  </div>
+</section>
+<section id="gameScreen" class="screen hidden" aria-label="North Pole Library Cryptogram">
+  <div id="gameStage" class="stage">
+    <img src="assets/day_05_library_game_board.webp" alt="North Pole Library Cryptogram puzzle board with Christmas symbols beneath blank letter tiles.">
+    <div id="tiles" aria-label="Cryptogram letter tiles"></div>
+    <button id="howToPlayOpen" type="button" aria-haspopup="dialog" aria-controls="howToPlayOverlay"><img src="assets/day_05_library_help_button.webp" alt=""><span>HOW TO PLAY</span></button>
+    <div id="status" aria-live="polite"></div>
+  </div>
+</section>
+<div id="howToPlayOverlay" class="hidden" role="dialog" aria-modal="true" aria-label="How to Play">
+  <div id="howToPlayPanel">
+    <img src="assets/day_05_library_how_to_play.webp" alt="How to Play instructions for the North Pole Library Cryptogram.">
+    <button id="howToPlayClose" type="button" aria-label="Got it"></button>
+  </div>
+</div>
+<input id="keyCapture" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text" maxlength="1" aria-hidden="true">
+<script src="day_05_library_cryptogram.js"></script>
+</body>
+</html>

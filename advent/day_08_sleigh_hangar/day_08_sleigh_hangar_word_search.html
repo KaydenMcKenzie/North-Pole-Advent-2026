@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 8 — Sleigh Hangar Word Search | North Pole Advent</title>
+<link rel="stylesheet" href="day_08_sleigh_hangar_word_search.css"></head><body>
+<main class="viewer"><div class="stage">
+ <img class="art" src="assets/day_08_sleigh_hangar_game_board.webp" alt="Victorian Christmas Sleigh Hangar word-search design with gold-and-holly empty puzzle frame and ornate title, word bank, buttons, and message area" draggable="false">
+ <div id="board" class="board" role="grid" aria-label="20 by 20 interactive word-search letter grid; drag in a straight line to select words">
+  <svg id="highlights" class="highlights" viewBox="0 0 20 20" preserveAspectRatio="none" aria-hidden="true"></svg>
+ </div>
+ <svg id="wordLines" class="word-lines" viewBox="0 0 1185 1327" preserveAspectRatio="none" aria-hidden="true"></svg>
+ <div class="missing-word">REINDEER</div>
+ <button type="button" class="hit" id="hint" aria-label="Hint: highlight a starting letter"></button>
+ <button type="button" class="hit" id="clear" aria-label="Clear current selection"></button>
+ <button type="button" class="hit" id="reset" aria-label="Reset the puzzle"></button>
+ <div class="progress" id="progress" role="status" aria-live="polite">0 of 25 found</div>
+ <div class="sr-only" id="message" role="status" aria-live="polite">Choose a starting letter and drag to the end of a hidden word.</div>
+ <div class="sr-only" id="foundWords" aria-live="polite"></div>
+</div></main>
+<script src="day_08_sleigh_hangar_word_search.js"></script></body></html>

@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Christmas Village — Snow Globe Gallery</title>
+<style>
+  :root {color-scheme:dark;}
+  *{box-sizing:border-box;}
+  html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#090f1b;}
+  body{font-family:Georgia,serif;}
+  main{position:relative;width:100%;height:100vh;height:100dvh;overflow:hidden;}
+  .viewport{width:100%;height:100%;overflow-x:auto;overflow-y:hidden;
+    display:flex;align-items:center;
+    overscroll-behavior:contain;touch-action:pan-x;scrollbar-width:none;cursor:grab;outline:none;}
+  .viewport::-webkit-scrollbar{display:none;}
+  .viewport.is-dragging{cursor:grabbing;user-select:none;}
+  .stage{position:relative;flex:0 0 auto;height:83%;width:auto;aspect-ratio:2048 / 682;}
+  .scene-art{display:block;width:100%;height:100%;pointer-events:none;user-select:none;}
+  .scroll-arrow{position:absolute;z-index:2;top:50%;transform:translateY(-50%);
+    display:grid;place-items:center;width:45px;height:66px;padding:0;
+    border:1px solid rgba(255,228,156,.38);border-radius:9px;
+    background:rgba(22,22,25,.45);color:#f3d992;font:40px/1 Georgia,serif;
+    text-shadow:0 1px 5px #150b05;cursor:pointer;opacity:.8;
+    transition:opacity .15s,background .15s;}
+  .scroll-arrow:hover,.scroll-arrow:focus-visible{opacity:1;background:rgba(40,27,21,.72);}
+  .scroll-arrow:disabled{opacity:0;pointer-events:none;}
+  .scroll-arrow.left{left:max(10px,env(safe-area-inset-left));}
+  .scroll-arrow.right{right:max(10px,env(safe-area-inset-right));}
+  .return{position:absolute;z-index:3;top:max(12px,env(safe-area-inset-top));
+    left:max(12px,env(safe-area-inset-left));padding:10px 14px;
+    color:#fff1c9;background:rgba(26,28,35,.76);
+    border:1px solid rgba(255,228,156,.64);border-radius:8px;
+    font:16px/1.2 Georgia,serif;text-decoration:none;
+    box-shadow:0 2px 8px rgba(0,0,0,.3);}
+  .return:hover,.return:focus-visible{background:rgba(51,39,29,.95);}
+  @media(max-width:600px){.scroll-arrow{width:32px;height:52px;font-size:28px;opacity:.65;}
+    .return{font-size:14px;padding:9px 11px;}}
+  @media(prefers-reduced-motion:reduce){.scroll-arrow{transition:none;}}
+
+  /* Close-up hotspots overlay the untouched scene artwork at original image coordinates. */
+  .scene-hotspots{position:absolute;inset:0;width:100%;height:100%;
+    overflow:visible;pointer-events:none;}
+  .view-hotspot{pointer-events:all;cursor:pointer;outline:none;}
+  .view-hotspot .hit{fill:rgba(255,255,255,.001);stroke:none;}
+  /* Diffuse light with no geometric outline; clickable polygons stay untouched. */
+  .view-hotspot .aura{fill:url(#scene-bloom);stroke:none;opacity:0;
+    filter:url(#scene-soften);pointer-events:none;transition:opacity .2s ease;}
+  .view-hotspot .edge{fill:url(#scene-haze);stroke:none;opacity:0;
+    filter:url(#scene-glow);pointer-events:none;transition:opacity .2s ease;}
+  .view-hotspot:is(:hover,:focus) .aura{opacity:1;}
+  .view-hotspot:is(:hover,:focus) .edge{opacity:.9;}
+  .closeup{position:fixed;inset:0;z-index:10;display:flex;align-items:center;
+    justify-content:center;padding:42px 18px 18px;
+    background:rgba(5,9,18,.92);}
+  .closeup[hidden]{display:none;}
+  .closeup-image{display:block;max-width:100%;max-height:calc(100dvh - 60px);
+    width:auto;height:auto;object-fit:contain;
+    box-shadow:0 8px 36px rgba(0,0,0,.75);}
+  .closeup-close{position:fixed;right:max(15px,env(safe-area-inset-right));
+    top:max(10px,env(safe-area-inset-top));z-index:11;
+    display:grid;place-items:center;width:44px;height:44px;
+    padding:0;border:1px solid rgba(255,228,156,.64);border-radius:8px;
+    color:#fff1c9;background:rgba(26,28,35,.9);font:30px/1 Georgia,serif;cursor:pointer;}
+  .closeup-close:hover,.closeup-close:focus-visible{background:rgba(51,39,29,.98);}
+  @media(prefers-reduced-motion:reduce){.view-hotspot .aura,.view-hotspot .edge{transition:none;}}
+
+
+  /* Hidden-object discovery in the panorama and existing close-ups; approved artwork unchanged. */
+  .closeup-media{position:relative;flex:0 1 auto;
+    width:min(calc(100vw - 36px),calc((100dvh - 60px)*var(--ratio)));
+    aspect-ratio:var(--ratio);}
+  .closeup-media .closeup-image{width:100%;height:100%;max-width:none;max-height:none;}
+  .closeup-targets{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;}
+  .closeup-targets[hidden]{display:none;}
+  /* Hidden objects reveal NOTHING on hover or keyboard focus. */
+  .find-object{cursor:default;pointer-events:all;outline:none;}
+  .find-object .target-hit{fill:rgba(255,255,255,.001);stroke:none;}
+  /* Success effects are only activated AFTER a correct click. */
+  .find-object .discovery-ring,.find-object .discovery-sparkles{
+    opacity:0;pointer-events:none;transform-box:fill-box;transform-origin:center;
+  }
+  .find-object .discovery-ring .outer{fill:none;stroke:#ffe5a1;stroke-width:11;}
+  .find-object .discovery-ring .inner{fill:none;stroke:#30b56e;stroke-width:7;}
+  .find-object .discovery-sparkles{fill:none;stroke:#fff4c5;stroke-width:6;stroke-linecap:round;}
+  .find-object.is-celebrating .discovery-ring{animation:discovery-pulse 1150ms ease-out both;}
+  .find-object.is-celebrating .discovery-sparkles{animation:discovery-sparkle 1150ms ease-out both;}
+  .find-object .discovery-check{opacity:0;pointer-events:none;}
+  .find-object.is-found .discovery-check{opacity:1;}
+  .find-object .discovery-check circle{fill:#167d3d;stroke:#ffe6a5;stroke-width:5;}
+  .find-object .discovery-check path{fill:none;stroke:white;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;}
+  @keyframes discovery-pulse{
+    0%{opacity:0;transform:scale(.78)}
+    18%{opacity:1;transform:scale(1.02)}
+    56%{opacity:1;transform:scale(1.06)}
+    100%{opacity:0;transform:scale(1.18)}
+  }
+  @keyframes discovery-sparkle{
+    0%,100%{opacity:0;transform:scale(.72)}
+    25%,60%{opacity:1;transform:scale(1.12)}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .find-object.is-celebrating .discovery-ring,
+    .find-object.is-celebrating .discovery-sparkles{animation:none;opacity:0;}
+  }
+
+  /* Ornate Victorian rail: the only redesign in this version. Scene and hotspots untouched. */
+  .item-strip {
+    position:absolute;z-index:4;
+    bottom:max(7px,env(safe-area-inset-bottom));
+    left:50%;transform:translateX(-50%);
+    width:min(calc(100% - 24px),1100px);height:106px;
+    padding:11px 59px 10px;
+    border:2px solid #efd18a;border-radius:19px;
+    background:
+      radial-gradient(ellipse at 50% -35%,rgba(248,195,84,.33),transparent 70%),
+      linear-gradient(to bottom,#6e3017 0%,#b17830 5%,#f2d384 8%,#4f2410 12%,#102c24 19%,#0a211d 50%,#112d25 81%,#7c431b 88%,#f2cc76 92%,#6e2c12 98%);
+    box-shadow:0 0 0 2px #3a1b0a,0 0 0 4px rgba(236,188,93,.43),
+      inset 0 0 0 2px rgba(24,11,8,.76),0 6px 22px rgba(0,0,0,.72);
+    isolation:isolate;
+  }
+  .item-strip::before {
+    content:"";position:absolute;z-index:0;inset:7px 52px 7px;
+    border:1px solid rgba(247,209,134,.5);border-radius:10px;
+    background:linear-gradient(180deg,rgba(38,84,59,.36),rgba(1,25,21,.78));
+    box-shadow:inset 0 2px 9px rgba(0,0,0,.72),0 1px 0 rgba(255,219,137,.24);
+    pointer-events:none;
+  }
+  .item-strip::after {
+    content:"";position:absolute;z-index:0;inset:-5px;
+    background:url('assets/item_strip_victorian_ornament.svg') center center / 100% 100% no-repeat;
+    pointer-events:none;
+  }
+  .item-track {
+    position:relative;z-index:1;display:flex;align-items:center;
+    gap:12px;width:100%;height:100%;padding:1px 2px;
+    overflow-x:auto;overflow-y:hidden;scrollbar-width:none;
+    overscroll-behavior-x:contain;touch-action:pan-x;
+    cursor:grab;outline:none;
+  }
+  .item-track::-webkit-scrollbar {display:none;}
+  .item-track.is-dragging {cursor:grabbing;user-select:none;}
+  .strip-item {position:relative;flex:0 0 auto;height:70px;aspect-ratio:212 / 266;}
+  .strip-item img {
+    display:block;width:100%;height:100%;object-fit:contain;
+    pointer-events:none;user-select:none;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.65));
+  }
+  .strip-item.found::after {
+    content:"✓";position:absolute;right:-3px;top:-3px;
+    width:22px;height:22px;border-radius:50%;border:1px solid #f2dfa2;
+    display:flex;align-items:center;justify-content:center;
+    background:#14783b;color:white;font:bold 15px/1 Georgia,serif;
+    text-shadow:0 1px 1px #053017;box-shadow:0 2px 5px rgba(0,0,0,.65);
+  }
+  .item-track:focus-visible {outline:2px solid #f6d48e;outline-offset:-2px;border-radius:5px;}
+  /* Functional arrows in ornate red-and-gold enamel medallions. */
+  .item-arrow {
+    position:absolute;z-index:3;top:50%;transform:translateY(-50%);
+    display:grid;place-items:center;width:44px;height:57px;padding:0;
+    border:2px solid #edcf83;border-radius:45% / 37%;
+    color:#ffe7a2;background:
+      radial-gradient(ellipse at 33% 20%,rgba(255,170,104,.42),transparent 52%),
+      linear-gradient(135deg,#981b25 0%,#75131d 38%,#390a11 100%);
+    box-shadow:inset 0 0 0 2px #612c10,inset 0 3px 6px rgba(255,255,183,.18),
+      inset 0 -5px 8px rgba(21,0,0,.6),0 1px 6px rgba(0,0,0,.75),0 0 0 1px #48200c;
+    text-shadow:0 2px 2px #220908;cursor:pointer;
+  }
+  .item-arrow::before {
+    content:"";position:absolute;inset:4px;border:1px solid rgba(255,218,126,.65);
+    border-radius:45% / 37%;pointer-events:none;
+  }
+  .item-arrow svg {width:25px;height:31px;overflow:visible;filter:drop-shadow(0 2px 1px #3b1606);}
+  .item-arrow.left {left:10px;}.item-arrow.right {right:10px;}
+  .item-arrow:hover:not(:disabled),.item-arrow:focus-visible:not(:disabled) {
+    background:radial-gradient(ellipse at 34% 20%,rgba(255,204,133,.5),transparent 55%),
+      linear-gradient(135deg,#b92f31,#7e1421 55%,#4f0e18);
+    box-shadow:inset 0 0 0 2px #612c10,0 0 13px 4px rgba(250,207,111,.35),0 1px 6px rgba(0,0,0,.75);
+  }
+  .item-arrow:focus-visible {outline:2px solid #fff4c3;outline-offset:4px;}
+  .item-arrow:disabled {opacity:.42;cursor:default;filter:saturate(.5);}
+  @media(max-width:600px) {
+    .item-strip {
+      width:calc(100% - 10px);height:81px;padding:9px 43px 8px;
+      bottom:max(5px,env(safe-area-inset-bottom));border-radius:15px;
+    }
+    .item-strip::before {inset:6px 37px 6px;border-radius:6px;}
+    .item-track {gap:9px;}
+    .strip-item {height:53px;}
+    .strip-item.found::after {width:18px;height:18px;font-size:12px;}
+    .item-arrow {height:45px;width:31px;border-width:1.5px;}
+    .item-arrow.left {left:6px;}.item-arrow.right {right:6px;}
+    .item-arrow svg {width:19px;height:24px;}
+  }
+  @media(prefers-reduced-motion:reduce) {.item-track {scroll-behavior:auto;}}
+
+</style>
+</head>
+<body>
+<main aria-label="Christmas Village scene">
+  <div class="viewport" id="viewport" tabindex="0" aria-label="Christmas Village panoramic scene. Drag, swipe or use arrow keys to explore.">
+    <div class="stage">
+      <img class="scene-art" src="assets/02_Seek & Find - Christmas Village_Main.webp" alt="Snowy Christmas Village, with a bakery, footbridge, gazebo, post office sign and toyshop beneath the northern lights" draggable="false">
+            <svg class="scene-hotspots" viewBox="0 0 2048 682" xmlns="http://www.w3.org/2000/svg" aria-label="Christmas Village close-up hotspots">
+        <defs>
+          <filter id="scene-glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="15"/></filter>
+          <filter id="scene-soften" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+          <radialGradient id="scene-bloom">
+            <stop offset="0%" stop-color="#e4fbff" stop-opacity=".28"/>
+            <stop offset="38%" stop-color="#c5f3ff" stop-opacity=".39"/>
+            <stop offset="68%" stop-color="#a6e8ff" stop-opacity=".27"/>
+            <stop offset="100%" stop-color="#91d9ff" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="scene-haze">
+            <stop offset="0%" stop-color="#eafbff" stop-opacity=".56"/>
+            <stop offset="50%" stop-color="#afedff" stop-opacity=".39"/>
+            <stop offset="78%" stop-color="#92d8ff" stop-opacity=".18"/>
+            <stop offset="100%" stop-color="#8dcfff" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <!-- Two approved blue-white hotspot auras; no outlines or pre-discovery hints. -->
+        <g class="view-hotspot" data-closeup="bakery" role="button" tabindex="0" aria-label="Open Bakery window close-up">
+          <ellipse class="aura" cx="110" cy="427" rx="122" ry="145"/>
+          <ellipse class="edge" cx="110" cy="427" rx="130" ry="156"/>
+          <polygon class="hit" points="0,332 205,328 204,542 0,540"/>
+        </g>
+        <g class="view-hotspot" data-closeup="gazebo" role="button" tabindex="0" aria-label="Open snowy gazebo close-up">
+          <ellipse class="aura" cx="1113" cy="311" rx="113" ry="115"/>
+          <ellipse class="edge" cx="1113" cy="311" rx="123" ry="124"/>
+          <polygon class="hit" points="1027,218 1206,218 1208,409 1026,409"/>
+        </g>
+      </svg>
+            <!-- Direct discoveries: unmarked until clicked, as in the approved Christmas Express. -->
+      <svg class="scene-hotspots scene-find-layer" viewBox="0 0 2048 682" xmlns="http://www.w3.org/2000/svg" aria-label="Christmas Village objects to find">
+        <g class="find-object" data-find-id="26" role="button" tabindex="0" aria-label="Find Post Office direction sign">
+          <polygon class="target-hit" points="548,322 690,319 694,381 544,380"/>
+          <g class="discovery-ring" aria-hidden="true">
+            <ellipse class="outer" cx="621" cy="350" rx="99" ry="55"/>
+            <ellipse class="inner" cx="621" cy="350" rx="99" ry="55"/>
+          </g>
+          <g class="discovery-sparkles" aria-hidden="true">
+            <path d="M621 267v-20 M610 257h22 M621 433v20 M610 443h22 M492 350h-20 M482 340v20 M750 350h20 M760 340v20"/>
+          </g>
+          <g class="discovery-check" aria-hidden="true">
+            <circle cx="715" cy="312" r="25"/><path d="m703 312 9 9 16-19"/>
+          </g>
+        </g>
+        <g class="find-object" data-find-id="44" role="button" tabindex="0" aria-label="Find decorated street light">
+          <polygon class="target-hit" points="1482,171 1493,156 1510,153 1535,156 1559,178 1560,230 1558,288 1562,348 1539,377 1501,370 1493,325 1493,289 1472,273 1467,247"/>
+          <g class="discovery-ring" aria-hidden="true">
+            <ellipse class="outer" cx="1517" cy="259" rx="93" ry="129"/>
+            <ellipse class="inner" cx="1517" cy="259" rx="93" ry="129"/>
+          </g>
+          <g class="discovery-sparkles" aria-hidden="true">
+            <path d="M1517 100v-20 M1506 90h22 M1517 418v20 M1506 428h22 M1394 259h-20 M1384 249v20 M1640 259h20 M1650 249v20"/>
+          </g>
+          <g class="discovery-check" aria-hidden="true">
+            <circle cx="1590" cy="172" r="25"/><path d="m1578 172 9 9 16-19"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <div class="closeup" id="closeup" role="dialog" aria-modal="true" aria-label="Christmas Village close-up" hidden>
+    <button type="button" class="closeup-close" id="closeupClose" aria-label="Close close-up">&#215;</button>
+    <div class="closeup-media" id="closeupMedia" style="--ratio:1536 / 1024">
+      <img class="closeup-image" id="closeupImage" alt="">
+            <svg class="closeup-targets" id="gazeboFindLayer" viewBox="0 0 1536 1024" aria-label="Find the striped gazebo pillar" xmlns="http://www.w3.org/2000/svg">
+        <g class="find-object" data-find-id="22" role="button" tabindex="0" aria-label="Find striped gazebo pillar">
+          <polygon class="target-hit" points="126,248 189,250 209,543 115,557"/>
+          <g class="discovery-ring" aria-hidden="true">
+            <ellipse class="outer" cx="164" cy="411" rx="92" ry="185"/>
+            <ellipse class="inner" cx="164" cy="411" rx="92" ry="185"/>
+          </g>
+          <g class="discovery-sparkles" aria-hidden="true">
+            <path d="M164 198v-20 M153 188h22 M164 624v20 M153 634h22 M42 411h-20 M32 401v20 M286 411h20 M296 401v20"/>
+          </g>
+          <g class="discovery-check" aria-hidden="true">
+            <circle cx="248" cy="231" r="25"/><path d="m236 231 9 9 16-19"/>
+          </g>
+        </g>
+      </svg>
+            <svg class="closeup-targets" id="bakeryFindLayer" viewBox="0 0 1536 1024" aria-label="Find the Bakery specials sign" xmlns="http://www.w3.org/2000/svg" hidden>
+        <g class="find-object" data-find-id="10" role="button" tabindex="0" aria-label="Find Bakery specials board">
+          <polygon class="target-hit" points="191,494 359,464 414,821 213,847"/>
+          <g class="discovery-ring" aria-hidden="true">
+            <ellipse class="outer" cx="302" cy="660" rx="157" ry="227"/>
+            <ellipse class="inner" cx="302" cy="660" rx="157" ry="227"/>
+          </g>
+          <g class="discovery-sparkles" aria-hidden="true">
+            <path d="M302 405v-20 M291 395h22 M302 915v20 M291 925h22 M115 660h-20 M105 650v20 M489 660h20 M499 650v20"/>
+          </g>
+          <g class="discovery-check" aria-hidden="true">
+            <circle cx="424" cy="471" r="25"/><path d="m412 471 9 9 16-19"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <a class="return" href="index.html?resume=1" aria-label="Return to the Snow Globe Gallery">&#10005; &nbsp;Gallery</a>
+  <button type="button" class="scroll-arrow left" id="scrollLeft" aria-label="Scroll scene left">&#8249;</button>
+  <button type="button" class="scroll-arrow right" id="scrollRight" aria-label="Scroll scene right">&#8250;</button>
+  <aside class="item-strip" aria-label="Seek and Find item list">
+    <button type="button" class="item-arrow left" id="itemPrev" aria-label="Scroll item list left" title="Previous items">
+      <svg viewBox="0 0 30 40" aria-hidden="true"><path d="M23 5L7 20l16 15" fill="none" stroke="#492005" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 5L7 20l16 15" fill="none" stroke="#ffe7a6" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="item-track" id="itemTrack" tabindex="0" aria-label="Scroll left or right to browse all 44 objects to find"></div>
+    <button type="button" class="item-arrow right" id="itemNext" aria-label="Scroll item list right" title="Next items">
+      <svg viewBox="0 0 30 40" aria-hidden="true"><path d="M7 5l16 15L7 35" fill="none" stroke="#492005" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 5l16 15L7 35" fill="none" stroke="#ffe7a6" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+  </aside>
+</main>
+<script>
+(()=>{
+  'use strict';
+  const viewport=document.getElementById('viewport');
+  const prev=document.getElementById('scrollLeft');
+  const next=document.getElementById('scrollRight');
+  const closeup=document.getElementById('closeup');
+  const closeupImage=document.getElementById('closeupImage');
+  const closeupMedia=document.getElementById('closeupMedia');
+  const gazeboFindLayer=document.getElementById('gazeboFindLayer');
+  const bakeryFindLayer=document.getElementById('bakeryFindLayer');
+  const closeupClose=document.getElementById('closeupClose');
+  const closeupData={
+    gazebo:{src:'assets/Christmas_Village_Gazebo.webp',alt:'Victorian snowy gazebo with candy-cane pillars, lanterns and a Christmas tea table'},
+    bakery:{src:'assets/Christmas_Village_Bakery_Window.webp',alt:'The North Pole Bakery window filled with cakes, biscuits, gingerbread and the specials sign'}
+  };
+  let returnFocus=null;
+  function openCloseup(which,trigger){
+    const item=closeupData[which];if(!item)return;
+    returnFocus=trigger;
+    closeupImage.src=item.src;
+    closeupImage.alt=item.alt;
+    // The target grid follows the original image, at its actual pixel coordinates.
+    closeupMedia.style.setProperty('--ratio','1536 / 1024');
+    gazeboFindLayer.toggleAttribute('hidden',which!=='gazebo');
+    bakeryFindLayer.toggleAttribute('hidden',which!=='bakery');
+    findTargets.forEach(target=>target.classList.remove('is-celebrating'));
+    syncFoundInCloseups();
+    closeup.hidden=false;
+    closeupClose.focus();
+  }
+  function closeCloseup(){
+    findTargets.forEach(target=>target.classList.remove('is-celebrating'));
+    closeup.hidden=true;
+    if(returnFocus&&returnFocus.isConnected)returnFocus.focus({preventScroll:true});
+  }
+  document.querySelectorAll('.view-hotspot').forEach(hotspot=>{
+    hotspot.addEventListener('click',()=>{if(!drag.moved)openCloseup(hotspot.dataset.closeup,hotspot);});
+    hotspot.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();openCloseup(hotspot.dataset.closeup,hotspot);}
+    });
+  });
+  // Only the correct object click marks it found; no hover/focus hints.
+  // Persist the check, but animate the ring only on the first discovery.
+  const findTargets=[...document.querySelectorAll('.find-object')];
+  function syncFoundInCloseups(){
+    findTargets.forEach(target=>target.classList.toggle('is-found',
+      window.NorthPoleSeekFind?.isFound(Number(target.dataset.findId)) ?? false));
+  }
+  findTargets.forEach(target=>{
+    const discover=()=>{
+      const id=Number(target.dataset.findId);
+      if(window.NorthPoleSeekFind?.isFound(id))return;
+      if(!window.NorthPoleSeekFind?.markFound(id))return;
+      target.classList.add('is-found');
+      target.classList.remove('is-celebrating');
+      // Retrigger the brief ring/sparkle animation on a newly found item.
+      void target.getBoundingClientRect();
+      target.classList.add('is-celebrating');
+    };
+    target.addEventListener('click',discover);
+    target.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();discover();}
+    });
+    target.addEventListener('animationend',e=>{
+      if(e.animationName==='discovery-pulse')target.classList.remove('is-celebrating');
+    });
+  });
+  document.addEventListener('northpole:seekfind-progress',syncFoundInCloseups);
+  window.addEventListener('storage',syncFoundInCloseups);
+  document.addEventListener('DOMContentLoaded',syncFoundInCloseups);
+  syncFoundInCloseups();
+  closeupClose.addEventListener('click',closeCloseup);
+  closeup.addEventListener('click',e=>{if(e.target===closeup)closeCloseup();});
+
+  function updateArrows(){
+    const max=Math.max(0,viewport.scrollWidth-viewport.clientWidth);
+    prev.disabled=viewport.scrollLeft<=2;
+    next.disabled=viewport.scrollLeft>=max-2;
+  }
+  const drag={down:false,startX:0,scrollAtStart:0,id:null,moved:false};
+  viewport.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='touch'||e.button!==0)return;
+    drag.down=true;drag.startX=e.clientX;drag.scrollAtStart=viewport.scrollLeft;drag.id=e.pointerId;drag.moved=false;
+  });
+  viewport.addEventListener('pointermove',e=>{
+    if(!drag.down||e.pointerId!==drag.id)return;
+    const dx=e.clientX-drag.startX;
+    if(Math.abs(dx)>8){
+      drag.moved=true;
+      viewport.classList.add('is-dragging');
+      if(viewport.hasPointerCapture && !viewport.hasPointerCapture(e.pointerId)) viewport.setPointerCapture?.(e.pointerId);
+      viewport.scrollLeft=drag.scrollAtStart-dx;updateArrows();
+    }
+  });
+  function endDrag(){drag.down=false;viewport.classList.remove('is-dragging');setTimeout(()=>{drag.moved=false;},0);}
+  viewport.addEventListener('pointerup',endDrag);
+  viewport.addEventListener('pointercancel',endDrag);
+  viewport.addEventListener('lostpointercapture',endDrag);
+  viewport.addEventListener('wheel',e=>{
+    if(viewport.scrollWidth<=viewport.clientWidth)return;
+    const amount=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+    if(amount){e.preventDefault();viewport.scrollLeft+=amount;updateArrows();}
+  },{passive:false});
+  viewport.addEventListener('keydown',e=>{
+    if(e.target!==viewport)return;
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+      e.preventDefault();viewport.scrollBy({left:(e.key==='ArrowLeft'?-1:1)*Math.max(160,viewport.clientWidth*.28),behavior:'smooth'});
+    }
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(closeup.hidden)window.NorthPoleSeekFind.navigate('index.html?resume=1');else closeCloseup();}});
+  prev.addEventListener('click',()=>viewport.scrollBy({left:-Math.max(200,viewport.clientWidth*.5),behavior:'smooth'}));
+  next.addEventListener('click',()=>viewport.scrollBy({left:Math.max(200,viewport.clientWidth*.5),behavior:'smooth'}));
+  viewport.addEventListener('scroll',updateArrows,{passive:true});
+  window.addEventListener('resize',updateArrows);
+  const art=document.querySelector('.scene-art');
+  if(art.complete)requestAnimationFrame(updateArrows);
+  else art.addEventListener('load',updateArrows,{once:true});
+})();
+</script>
+<script src="progress.js"></script>
+<script>
+(()=>{
+  'use strict';
+  const track=document.getElementById('itemTrack');
+  const itemPrev=document.getElementById('itemPrev');
+  const itemNext=document.getElementById('itemNext');
+  function updateItemArrows(){
+    const max=Math.max(0,track.scrollWidth-track.clientWidth);
+    itemPrev.disabled=track.scrollLeft<=2;
+    itemNext.disabled=track.scrollLeft>=max-2;
+  }
+  const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function moveItems(direction){
+    const step=Math.max(180,Math.min(track.clientWidth*.72,420));
+    track.scrollBy({left:direction*step,behavior:reducedMotion?'instant':'smooth'});
+  }
+  itemPrev.addEventListener('click',()=>moveItems(-1));
+  itemNext.addEventListener('click',()=>moveItems(1));
+  track.addEventListener('scroll',updateItemArrows,{passive:true});
+  window.addEventListener('resize',updateItemArrows);
+  const count=44;
+  // Mixed display order only; IDs and shared saved progress stay canonical.
+  const displayOrder=[13,4,31,15,38,17,19,24,41,30,7,1,26,35,40,29,36,34,8,10,33,27,23,37,18,25,21,9,20,11,28,43,32,5,14,39,6,44,16,42,2,22,3,12];
+  function updateFound(){
+    const found=window.NorthPoleSeekFind?.found() ?? new Set();
+    for(const node of track.children){
+      const id=Number(node.dataset.item);
+      node.classList.toggle('found',found.has(id));
+      node.setAttribute('aria-label',`Item ${id}${found.has(id)?', found':' not yet found'}`);
+    }
+  }
+  for(const [index,n] of displayOrder.entries()){
+    const item=document.createElement('div');item.className='strip-item';
+    item.dataset.item=String(n);item.setAttribute('role','img');
+    const img=document.createElement('img');
+    img.src=`assets/items/item_${String(n).padStart(2,'0')}.webp`;
+    img.alt='';img.draggable=false;img.loading=index<16?'eager':'lazy';
+    item.appendChild(img);track.appendChild(item);
+  }
+  document.addEventListener('northpole:seekfind-progress',updateFound);
+  window.addEventListener('storage',updateFound);
+  updateFound();
+  requestAnimationFrame(updateItemArrows);
+  let dragging=false,fromX=0,atLeft=0,moved=false,id=null;
+  track.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='touch'||e.button!==0)return;
+    dragging=true;id=e.pointerId;fromX=e.clientX;atLeft=track.scrollLeft;moved=false;
+  });
+  track.addEventListener('pointermove',e=>{
+    if(!dragging||e.pointerId!==id)return;
+    const dx=e.clientX-fromX;
+    if(Math.abs(dx)>5){
+      moved=true;track.classList.add('is-dragging');
+      if(!track.hasPointerCapture(e.pointerId))track.setPointerCapture(e.pointerId);
+      track.scrollLeft=atLeft-dx;
+    }
+  });
+  const endDrag=()=>{dragging=false;track.classList.remove('is-dragging');};
+  track.addEventListener('pointerup',endDrag);
+  track.addEventListener('pointercancel',endDrag);
+  track.addEventListener('lostpointercapture',endDrag);
+  track.addEventListener('wheel',e=>{
+    if(track.scrollWidth<=track.clientWidth)return;
+    const dx=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+    if(dx){e.preventDefault();track.scrollLeft+=dx;}
+  },{passive:false});
+  track.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+      e.preventDefault();track.scrollBy({left:(e.key==='ArrowRight'?1:-1)*170,behavior:'smooth'});
+    }
+  });
+})();
+</script>
+<script>document.querySelector('a.return').addEventListener('click',e=>{e.preventDefault();window.NorthPoleSeekFind.navigate('index.html?resume=1');});</script>
+</body>
+</html>

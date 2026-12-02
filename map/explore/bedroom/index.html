@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#130c07">
+<title>Mr. &amp; Mrs. Claus' Bedroom</title>
+<link rel="stylesheet" href="shared/panorama-room.css">
+<style>
+.return-residence{position:fixed;z-index:5;top:12px;left:12px;display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid rgba(239,203,127,.78);border-radius:13px;background:rgba(19,12,7,.56);color:#ffe5a7;text-decoration:none;font:600 14px/1.1 Georgia,serif;text-shadow:0 1px 3px rgba(0,0,0,.72);opacity:.82;transition:opacity .15s ease,background .15s ease;-webkit-tap-highlight-color:transparent}
+.return-residence:hover,.return-residence:focus-visible{opacity:1;background:rgba(24,61,45,.88)}
+.return-residence:focus-visible{outline:2px solid #ffe0a2;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.return-residence{transition:none}}
+</style>
+</head>
+<body>
+<a class="return-residence" href="../../maps/grand-residence/index.html" aria-label="Return to the North Pole Grand Residence" title="Back to Grand Residence">← Grand Residence</a>
+<main class="world-view" id="view" aria-label="Mr. and Mrs. Claus' Bedroom. Drag, swipe, use the mouse wheel, or use arrow buttons to pan left and right.">
+  <div class="world" id="world" style="--world-aspect:2048/682">
+    <img class="panorama" src="assets/images/bedroom-panorama.webp" alt="Santa and Mrs. Claus's richly decorated Victorian North Pole bedroom with four-poster bed, fireplace, sitting area, snow-globe collection and snowy aurora windows." draggable="false" decoding="async" fetchpriority="high">
+    <button class="hotspot" id="hotspot1" type="button" aria-label="Explore the bedside table and family photographs" data-src="assets/images/bedroom-hotspot-1.webp" data-alt="Santa and Mrs. Claus's bedside table close-up with lamp, flowers, framed family photographs and Christmas decorations" style="--left:46.7%;--top:33.0%;--width:8.9%;--height:35.5%;--aura-x:50%;--aura-y:50%;--aura-w:88%;--aura-h:62%"></button>
+    <button class="hotspot" id="hotspot2" type="button" aria-label="Explore the bedroom snow-globe collection" data-src="assets/images/bedroom-hotspot-2.webp" data-alt="Santa and Mrs. Claus's ornate snow-globe display close-up with Christmas village scenes and festive figures" style="--left:59.8%;--top:13.5%;--width:8.8%;--height:43.5%;--aura-x:50%;--aura-y:50%;--aura-w:82%;--aura-h:70%"></button>
+    <button class="hotspot" id="hotspot3" type="button" aria-label="Explore the bedroom sitting area" data-src="assets/images/bedroom-hotspot-3.webp" data-alt="Santa and Mrs. Claus's red velvet sitting area close-up with tea service, books and aurora view" style="--left:0%;--top:33.0%;--width:24.8%;--height:49.0%;--aura-x:48%;--aura-y:52%;--aura-w:82%;--aura-h:58%"></button>
+  </div>
+  <button class="nav nav-prev" id="prev" type="button" aria-label="Pan left">&#8249;</button>
+  <button class="nav nav-next" id="next" type="button" aria-label="Pan right">&#8250;</button>
+  <div class="hotspot-viewer" id="hotspotViewer" hidden role="dialog" aria-modal="true" aria-label="Bedroom close-up">
+    <img id="hotspotImage" alt="" draggable="false" decoding="async">
+  </div>
+</main>
+<script src="shared/panorama-room.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The North Pole Gazette — Issue 4</title>
+<style>
+  :root { --gold:#d8b879; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; min-height:100%; }
+  body { color:#f4eddb; }
+  button { cursor:pointer; }
+  .using-keyboard button:focus-visible { outline:3px solid var(--gold); outline-offset:5px; }
+  [hidden] { display:none !important; }
+  .scene {
+    width:100%; min-height:100vh; min-height:100dvh;
+    position:relative; overflow:hidden;
+    background-image:radial-gradient(ellipse at 55% 38%,#34413c 0%,#202b29 48%,#131b1a 100%);
+  }
+  .scene::after {
+    content:""; pointer-events:none; position:absolute; inset:0; opacity:.12;
+    background-image:repeating-linear-gradient(0deg,transparent 0 3px,#e9dcc0 4px 4.5px);
+  }
+  .reader {
+    position:fixed; z-index:10; inset:0; display:flex; align-items:center; justify-content:center;
+    padding:20px; overflow:hidden; background:#203b32; backdrop-filter:blur(7px);
+  }
+  .reader-inner {
+    width:100%; height:100%; display:flex; align-items:center; justify-content:center;
+    position:relative; isolation:isolate;
+  }
+  .page-control { display:block; padding:0; border:0; background:transparent; color:inherit; max-width:100%; touch-action:none; transform-origin:center center; }
+  .page-control.is-zoomed { cursor:grab; }
+  .page-control.is-dragging { cursor:grabbing; }
+  .zoom-controls {
+    position:absolute; z-index:40; right:18px; bottom:17px;
+    display:flex; align-items:center; gap:0;
+    background:rgba(18,27,25,.93); border:1px solid rgba(216,184,121,.45);
+    border-radius:8px; overflow:hidden; box-shadow:0 4px 20px #0007;
+    font: 600 14px system-ui,sans-serif;
+  }
+  .zoom-controls button {
+    appearance:none; border:0; border-radius:0; min-width:41px; height:40px;
+    background:none; color:#f4eddb; font:inherit;
+  }
+  .zoom-controls button:hover:not(:disabled) { background:#34413c; }
+  .zoom-controls button:focus-visible { outline:2px solid #d8b879; outline-offset:-3px; }
+  .zoom-controls button:disabled { opacity:.38; cursor:default; }
+  .zoom-controls .zoom-reset { min-width:64px; padding:0 7px; border-inline:1px solid #d8b87933; font-size:12px; font-variant-numeric:tabular-nums; }
+  @media (max-width:640px) { .zoom-controls { right:10px; bottom:10px; } }
+  /* Exact image proportions: the PNGs are 1333 × 2000. No surrounding paper mat. */
+  .paper { display:block; position:relative; overflow:hidden; background:transparent; box-shadow:none; }
+  .paper img { display:block; width:100%; height:100%; object-fit:fill; background:transparent; }
+  .single {
+    width:min(57vw, 51.3205vh, 540px);
+    aspect-ratio:1333 / 2000;
+  }
+  .folded { height:min(38vw,38vh,375px); width:min(57vw,76vh,540px); }
+  .folded img { position:absolute; left:0; top:0; width:100%; height:auto; object-fit:cover; }
+  .folded::after { content:""; position:absolute; left:0; right:0; bottom:0; height:12px; background:linear-gradient(#b6a98c,#f2e9d5); pointer-events:none; }
+  .spread { display:flex; width:min(88vw, 102.641vh, 1060px); aspect-ratio:2666 / 2000; }
+  .spread .paper { width:50%; height:100%; box-shadow:none; }
+  .spread .paper:first-child { border-right:2px solid #bcb09c; }
+  .spread::after { content:""; position:absolute; z-index:2; top:0; bottom:0; left:calc(50% - 9px); width:18px; background:linear-gradient(90deg,#0002,transparent 45%,#0002); pointer-events:none; }
+  .page-control:hover .paper { filter:brightness(1.035); }
+  .enter-fold { animation:arrive .55s both; }
+  .unfold { transform-origin:center top; animation:unfold .7s cubic-bezier(.2,.7,.2,1) both; }
+  .closing { animation:depart .42s ease-in both; }
+  @keyframes arrive { from { opacity:0; transform:translate(-25vw,20vh) scale(.25) rotate(-9deg); } to { opacity:1; transform:none; } }
+  @keyframes unfold { from { opacity:.65; transform:scaleY(.52); } to { opacity:1; transform:scaleY(1); } }
+  @keyframes depart { to { opacity:0; transform:translate(-27vw,22vh) scale(.2) rotate(-9deg); } }
+
+  /* A real two-sided sheet turning around the centre fold, not a whole-screen flip. */
+  .turn-scene {
+    position:absolute; z-index:20; left:50%; top:50%; translate:-50% -50%;
+    width:min(88vw, 102.641vh, 1060px); aspect-ratio:2666 / 2000;
+    display:none; visibility:hidden; pointer-events:none; perspective:1400px; transform-style:preserve-3d;
+  }
+  .turn-base { position:absolute; z-index:1; top:0; height:100%; width:50%; overflow:hidden; }
+  .turn-base.left { left:0; }
+  .turn-base.right { right:0; }
+  .turn-base img, .turn-face img { display:block; width:100%; height:100%; object-fit:fill; }
+  .turn-leaf {
+    position:absolute; z-index:3; top:0; left:50%; height:100%; width:50%;
+    transform-origin:left center; transform-style:preserve-3d;
+    transform:rotateY(0deg); will-change:transform;
+  }
+  .turn-face {
+    position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
+    overflow:hidden; box-shadow:-8px 7px 22px rgba(0,0,0,.28);
+  }
+  .turn-face.back { transform:rotateY(180deg); }
+  .turn-face::after {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:linear-gradient(90deg,rgba(22,12,4,.23),transparent 24%,transparent 78%,rgba(255,244,218,.14));
+  }
+  .turn-face.back::after { background:linear-gradient(270deg,rgba(22,12,4,.16),transparent 33%,rgba(255,246,222,.10)); }
+  .turn-leaf::after {
+    content:""; position:absolute; top:0; bottom:0; right:0; width:3px;
+    background:rgba(99,56,21,.24); pointer-events:none;
+  }
+  @media (max-width:640px) {
+    .reader { padding:10px; }
+    .single { width:min(91vw, 51.3205vh); }
+    .folded { width:min(91vw,67vh); height:min(63vw,47vh); }
+    .spread, .turn-scene { width:96vw; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    .enter-fold,.unfold,.closing { animation-duration:.01ms !important; }
+  }
+</style>
+<style id="map-return-repair">.map-repair-return{position:fixed;z-index:200;top:12px;left:12px;padding:9px 13px;border:1px solid #efcb7f;border-radius:13px;background:#183d2d;color:#ffe5a7;text-decoration:none;font:600 14px/1.1 Georgia,serif}.map-repair-return:focus-visible{outline:2px solid #ffe0a2;outline-offset:3px}</style>
+</head>
+<body>
+<a class="map-repair-return" id="pressroom-return" href="../../rooms/gazette-pressroom.html" hidden>← Gazette Pressroom</a><script>if(new URLSearchParams(location.search).get("from")==="pressroom")document.getElementById("pressroom-return").hidden=false;</script>
+  <main class="scene">
+    <section id="reader" class="reader" aria-label="North Pole Gazette newspaper reader">
+      <div class="reader-inner">
+        <button id="folded-control" class="page-control" type="button" aria-label="Unfold newspaper to read Page 1" hidden>
+          <span class="paper folded"><img src="images/Gazette_Issue_4_Page_1.webp" draggable="false" alt="Issue 4 newspaper, folded"></span>
+        </button>
+        <button id="page-one-control" class="page-control" type="button" aria-label="Turn to Pages 2 and 3" hidden>
+          <span class="paper single"><img src="images/Gazette_Issue_4_Page_1.webp" draggable="false" alt="Issue 4, Page 1"></span>
+        </button>
+        <button id="spread-control" class="page-control" type="button" aria-label="Turn to Page 4" hidden>
+          <span class="paper spread">
+            <span class="paper"><img src="images/Gazette_Issue_4_Page_2.webp" draggable="false" alt="Issue 4, Page 2"></span>
+            <span class="paper"><img src="images/Gazette_Issue_4_Page_3.webp" draggable="false" alt="Issue 4, Page 3"></span>
+          </span>
+        </button>
+        <button id="page-four-control" class="page-control" type="button" aria-label="Fold the newspaper back to the beginning" hidden>
+          <span class="paper single"><img src="images/Gazette_Issue_4_Page_4.webp" draggable="false" alt="Issue 4, Page 4"></span>
+        </button>
+        <!-- Temporary artwork shown only during the two page-turn animations. -->
+        <div id="turn-scene" class="turn-scene" aria-hidden="true">
+          <div id="turn-base-left" class="turn-base left"><img src="images/Gazette_Issue_4_Page_2.webp" draggable="false" alt=""></div>
+          <div id="turn-base-right" class="turn-base right"><img src="images/Gazette_Issue_4_Page_3.webp" draggable="false" alt=""></div>
+          <div id="turn-leaf" class="turn-leaf">
+            <div class="turn-face front"><img id="turn-front" src="images/Gazette_Issue_4_Page_1.webp" draggable="false" alt=""></div>
+            <div class="turn-face back"><img id="turn-back" src="images/Gazette_Issue_4_Page_2.webp" draggable="false" alt=""></div>
+          </div>
+        </div>
+      </div>
+      <div id="zoom-controls" class="zoom-controls" role="group" aria-label="Newspaper zoom" hidden>
+        <button id="zoom-out" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+        <button id="zoom-reset" type="button" class="zoom-reset" aria-label="Reset zoom to 100%" title="Reset zoom">100%</button>
+        <button id="zoom-in" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+      </div>
+    </section>
+  </main>
+<script>
+  const controls = [
+    document.getElementById('folded-control'),
+    document.getElementById('page-one-control'),
+    document.getElementById('spread-control'),
+    document.getElementById('page-four-control')
+  ];
+  const scene = document.getElementById('turn-scene');
+  const leaf = document.getElementById('turn-leaf');
+  const baseLeft = document.getElementById('turn-base-left');
+  const baseRight = document.getElementById('turn-base-right');
+  const front = document.getElementById('turn-front');
+  const back = document.getElementById('turn-back');
+  const image = number => `images/Gazette_Issue_4_Page_${number}.webp`;
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let stage = -1;
+  let closing = false;
+  let turning = false;
+
+  // Keep the high-resolution original PNGs. Only the HTML display is scaled.
+  const reader = document.getElementById('reader');
+  const zoomControls = document.getElementById('zoom-controls');
+  const zoomOut = document.getElementById('zoom-out');
+  const zoomIn = document.getElementById('zoom-in');
+  const zoomReset = document.getElementById('zoom-reset');
+  const MIN_ZOOM = 1;
+  const MAX_ZOOM = 6;
+  let zoom = 1, panX = 0, panY = 0;
+  const pointers = new Map();
+  let pinchStart = null;
+  let dragged = false;
+  let ignoreClick = false;
+  const clamp = (value, low, high) => Math.min(high, Math.max(low, value));
+
+  function clampPan() {
+    const active = controls[stage];
+    if (!active || stage === 0) { panX = 0; panY = 0; return; }
+    const page = active.querySelector('.paper');
+    if (!page) return;
+    // Dimensions of the page at 100%; the viewport is reader's usable area.
+    const rect = page.getBoundingClientRect();
+    const width = rect.width / zoom, height = rect.height / zoom;
+    const availableW = reader.clientWidth - 20, availableH = reader.clientHeight - 20;
+    const maxX = Math.max(0, (width * zoom - availableW) / 2);
+    const maxY = Math.max(0, (height * zoom - availableH) / 2);
+    panX = clamp(panX, -maxX, maxX);
+    panY = clamp(panY, -maxY, maxY);
+  }
+
+  function applyZoom() {
+    const active = controls[stage];
+    if (!active) return;
+    clampPan();
+    active.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${zoom})`;
+    active.classList.toggle('is-zoomed', zoom > 1.01);
+    zoomReset.textContent = `${Math.round(zoom * 100)}%`;
+    zoomOut.disabled = zoom <= MIN_ZOOM + .001;
+    zoomIn.disabled = zoom >= MAX_ZOOM - .001;
+  }
+
+  function resetZoom() {
+    zoom = 1; panX = 0; panY = 0;
+    controls.forEach(control => {
+      control.style.transform = '';
+      control.classList.remove('is-zoomed','is-dragging');
+    });
+    applyZoom();
+  }
+
+  function zoomTo(next, clientX = reader.clientWidth / 2, clientY = reader.clientHeight / 2) {
+    if (stage < 1 || turning || closing) return;
+    next = clamp(next, MIN_ZOOM, MAX_ZOOM);
+    if (Math.abs(next - zoom) < .0001) return;
+    const centreX = reader.getBoundingClientRect().left + reader.clientWidth / 2;
+    const centreY = reader.getBoundingClientRect().top + reader.clientHeight / 2;
+    const ratio = next / zoom;
+    panX = panX + (clientX - centreX - panX) * (1 - ratio);
+    panY = panY + (clientY - centreY - panY) * (1 - ratio);
+    zoom = next;
+    applyZoom();
+  }
+
+  zoomIn.addEventListener('click', () => zoomTo(zoom * 1.5));
+  zoomOut.addEventListener('click', () => zoomTo(zoom / 1.5));
+  zoomReset.addEventListener('click', resetZoom);
+  reader.addEventListener('wheel', event => {
+    if (stage < 1 || turning || closing || event.target.closest('.zoom-controls')) return;
+    event.preventDefault();
+    zoomTo(zoom * (event.deltaY < 0 ? 1.18 : 1 / 1.18), event.clientX, event.clientY);
+  }, {passive:false});
+
+  // Drag to navigate enlarged articles; pinch on touch screens.
+  reader.addEventListener('pointerdown', event => {
+    if (stage < 1 || turning || closing || !event.target.closest('.page-control')) return;
+    pointers.set(event.pointerId, {x:event.clientX, y:event.clientY});
+    if (pointers.size === 2) {
+      const points = [...pointers.values()];
+      pinchStart = {distance:Math.hypot(points[1].x-points[0].x,points[1].y-points[0].y), zoom};
+      dragged = true;
+    } else if (pointers.size === 1) dragged = false;
+  });
+  window.addEventListener('pointermove', event => {
+    if (!pointers.has(event.pointerId)) return;
+    const last = pointers.get(event.pointerId);
+    pointers.set(event.pointerId, {x:event.clientX,y:event.clientY});
+    if (pointers.size >= 2 && pinchStart) {
+      const points = [...pointers.values()];
+      const distance = Math.hypot(points[1].x-points[0].x,points[1].y-points[0].y);
+      const mx = (points[0].x+points[1].x)/2;
+      const my = (points[0].y+points[1].y)/2;
+      zoomTo(pinchStart.zoom * distance / Math.max(1,pinchStart.distance),mx,my);
+      dragged = true;
+    } else if (zoom > 1.01) {
+      const dx = event.clientX-last.x, dy = event.clientY-last.y;
+      if (Math.abs(dx)+Math.abs(dy) > 0) {
+        panX += dx; panY += dy; applyZoom();
+        dragged = true;
+        controls[stage].classList.add('is-dragging');
+      }
+    }
+  });
+  function releasePointer(event) {
+    if (!pointers.has(event.pointerId)) return;
+    pointers.delete(event.pointerId);
+    pinchStart = null;
+    if (dragged) {
+      ignoreClick = true;
+      window.setTimeout(() => {ignoreClick=false;}, 120);
+    }
+    controls[stage]?.classList.remove('is-dragging');
+  }
+  window.addEventListener('pointerup',releasePointer);
+  window.addEventListener('pointercancel',releasePointer);
+  controls.forEach(control => control.addEventListener('click', event => {
+    if (ignoreClick) { event.preventDefault();event.stopImmediatePropagation(); ignoreClick=false; }
+  }, {capture:true}));
+  window.addEventListener('resize',applyZoom);
+
+  function showStage(next) {
+    stage = next;
+    pointers.clear();
+    pinchStart = null;
+    zoomControls.hidden = next === 0;
+    resetZoom();
+    controls.forEach((control, index) => {
+      control.hidden = index !== next;
+      control.classList.remove('enter-fold', 'unfold', 'closing');
+    });
+    const active = controls[next];
+    if (next === 0 || next === 1) {
+      void active.offsetWidth;
+      active.classList.add(next === 0 ? 'enter-fold' : 'unfold');
+      const clearIntroAnimation = () => active.classList.remove('enter-fold', 'unfold');
+      active.addEventListener('animationend', clearIntroAnimation, {once:true});
+      // A fallback also ensures animation fill never masks the zoom transform.
+      window.setTimeout(clearIntroAnimation, 760);
+    }
+    active.focus({ preventScroll:true });
+  }
+
+  async function turnPage(toPageFour) {
+    if (turning || closing) return;
+    const next = toPageFour ? 3 : 2;
+    turning = true;
+    if (prefersReducedMotion.matches) {
+      showStage(next);
+      turning = false;
+      return;
+    }
+    // A fresh turning sheet replaces the previous sheet. All backgrounds stay
+    // static until the leaf rotates past its midpoint.
+    front.src = image(toPageFour ? 3 : 1);
+    back.src = image(toPageFour ? 4 : 2);
+    baseLeft.style.visibility = toPageFour ? 'visible' : 'hidden';
+    baseRight.style.visibility = toPageFour ? 'hidden' : 'visible';
+    scene.style.display = 'block';
+    scene.style.visibility = 'visible';
+    // Unzoom before the animated sheet is measured and turned.
+    resetZoom();
+    // Use the exact measured sizes so Page 1 and Page 4 line up perfectly
+    // with the turning leaf, including on narrow screens.
+    const bookWidth = scene.getBoundingClientRect().width;
+    const singleSize = controls[toPageFour ? 3 : 1].querySelector('.single');
+    let singleWidth;
+    if (toPageFour) {
+      // The single page is hidden; expose it for geometry without painting it.
+      controls[3].style.visibility = 'hidden';
+      controls[3].hidden = false;
+      singleWidth = singleSize.getBoundingClientRect().width;
+      controls[3].hidden = true;
+      controls[3].style.visibility = '';
+    } else {
+      singleWidth = singleSize.getBoundingClientRect().width;
+    }
+    const scale = singleWidth / (bookWidth / 2);
+    const end = toPageFour
+      ? `translateX(${singleWidth / 2}px) scale(${scale})`
+      : 'translateX(0px) scale(1)';
+    const start = toPageFour
+      ? 'translateX(0px) scale(1)'
+      : `translateX(${-singleWidth / 2}px) scale(${scale})`;
+    // All of the source page stays in place until the turning sheet is ready.
+    controls[stage].hidden = true;
+    scene.style.transform = start;
+    leaf.style.transform = 'rotateY(0deg)';
+    const options = { duration:1050, easing:'cubic-bezier(.42, 0, .19, 1)', fill:'forwards' };
+    const shift = scene.animate([{transform:start},{transform:end}], options);
+    // On the final turn, remove the old left-hand page as the back of the
+    // turning leaf (Page 4) arrives. Without this Page 2 remains over Page 4.
+    const cover = toPageFour ? baseLeft.animate([
+      {opacity:1,offset:0},
+      {opacity:1,offset:.54},
+      {opacity:0,offset:.88},
+      {opacity:0,offset:1}
+    ], options) : null;
+    const page = leaf.animate([
+      {transform:'rotateY(0deg)',offset:0},
+      {transform:'rotateY(-80deg)',offset:.42},
+      {transform:'rotateY(-113deg)',offset:.6},
+      {transform:'rotateY(-180deg)',offset:1}
+    ], options);
+    try { await Promise.all([shift.finished,page.finished,...(cover ? [cover.finished]:[])]); }
+    finally {
+      shift.cancel(); page.cancel(); if (cover) cover.cancel();
+      scene.style.visibility = 'hidden';
+      scene.style.display = 'none';
+      baseLeft.style.visibility = '';
+      baseRight.style.visibility = '';
+      scene.style.transform = '';
+      leaf.style.transform = '';
+      showStage(next);
+      turning = false;
+    }
+  }
+
+  function closeReader() {
+    if (closing || turning || stage <= 0) return;
+    closing = true;
+    const active = controls[stage];
+    active.classList.remove('enter-fold', 'unfold');
+    active.classList.add('closing');
+    const finish = () => {
+      if (!closing) return;
+      closing = false;
+      showStage(0);
+    };
+    if (prefersReducedMotion.matches) finish();
+    else setTimeout(finish, 430);
+  }
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Tab') document.body.classList.add('using-keyboard');
+  });
+  document.addEventListener('pointerdown', () => document.body.classList.remove('using-keyboard'));
+
+  showStage(0);
+  controls[0].addEventListener('click', () => { if (!turning && !closing) showStage(1); });
+  controls[1].addEventListener('click', () => turnPage(false));
+  controls[2].addEventListener('click', () => turnPage(true));
+  controls[3].addEventListener('click', closeReader);
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && stage > 0) closeReader();
+    if (event.ctrlKey || event.metaKey || event.altKey || turning || closing) return;
+    if (stage >= 1 && (event.key === '+' || event.key === '=')) {event.preventDefault();zoomTo(zoom*1.5);}
+    if (stage >= 1 && (event.key === '-' || event.key === '_')) {event.preventDefault();zoomTo(zoom/1.5);}
+    if (stage >= 1 && event.key === '0') {event.preventDefault();resetZoom();}
+  });
+</script>
+</body>
+</html>

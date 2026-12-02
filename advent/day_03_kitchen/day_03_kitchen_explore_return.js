@@ -1,0 +1,1 @@
+document.querySelector('.return-residence').addEventListener('click', e => { if(window.parent!==window){ e.preventDefault(); window.parent.postMessage({type:'day03-return-crossword'}, '*'); }});

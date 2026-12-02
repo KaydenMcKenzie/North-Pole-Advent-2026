@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#173f2c" />
+  <meta name="description" content="Santa’s Fitness Centre — a North Pole spot-the-differences puzzle." />
+  <title>Santa’s Fitness Centre — Spot the Differences</title>
+  <link rel="stylesheet" href="day_06_fitness_centre_spot_the_differences.css">
+</head>
+<body>
+  <main class="page">
+    <header class="masthead">
+      <div class="plaque-art" aria-hidden="true"></div>
+      <h1 class="visually-hidden">Santa’s Fitness Centre</h1>
+      <p class="subtitle visually-hidden">Spot the Differences</p>
+      <p class="visually-hidden">Click a difference in either picture to mark it in both.</p>
+    </header>
+
+    <p class="finish" id="finish" role="status">🎄 You found all 22 differences! Merry Christmas!</p>
+
+    <section class="scenes" aria-label="Spot the differences picture comparison">
+      <div class="panel">
+        <div class="panel-heading"><span class="picture-label">Picture A · Original</span><span class="score" id="score" role="status" aria-live="polite">0 of 22 differences found</span></div>
+        <div class="scene-scroller">
+          <div class="scene" data-scene="original" aria-label="Original Santa’s Fitness Centre picture. Click a difference." role="group">
+            <img src="assets/original.webp" width="1672" height="941" alt="The original busy Christmas gym scene" draggable="false" />
+            <svg class="marks" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-hidden="true"></svg>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-heading"><span class="picture-label">Picture B · Differences</span></div>
+        <div class="scene-scroller">
+          <div class="scene" data-scene="differences" aria-label="Modified Santa’s Fitness Centre picture. Click a difference." role="group">
+            <img src="assets/differences.webp" width="1672" height="941" alt="The same Christmas gym with differences to find" draggable="false" />
+            <svg class="marks" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-hidden="true"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+    <p class="footnote">Click a difference in either picture to mark it in both. On smaller screens, slide each picture sideways to inspect the details.</p>
+  </main>
+
+  <script src="day_06_fitness_centre_spot_the_differences.js"></script>
+</body>
+</html>

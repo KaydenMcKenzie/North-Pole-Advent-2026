@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#130c07">
+<title>Christmas Conservatory &amp; Sunroom</title>
+<link rel="stylesheet" href="shared/panorama-room.css">
+</head>
+<body>
+<a class="return-parent" href="../../maps/grand-residence/index.html" aria-label="Return to the North Pole Grand Residence" title="Back to Grand Residence">← Grand Residence</a>
+<main class="world-view" id="view" aria-label="Christmas Conservatory and Sunroom. Drag, swipe, use the mouse wheel, or use arrow buttons to pan left and right.">
+  <div class="world" id="world">
+    <img class="panorama" src="assets/images/sunroom-panorama.webp" alt="The North Pole Grand Residence Christmas Conservatory and Sunroom." draggable="false" decoding="async" fetchpriority="high">
+    <button class="hotspot" id="hotspot1" type="button" aria-label="Explore the cardinal in the ornate birdcage" data-src="assets/images/sunroom-hotspot-1.webp" data-alt="Close-up of the bright red cardinal inside the ornate golden birdcage." style="--left:5.2246%;--top:9.9707%;--width:11.4746%;--height:44.4282%;--aura-x:50%;--aura-y:50%;--aura-w:95%;--aura-h:95%"></button>
+    <button class="hotspot" id="hotspot2" type="button" aria-label="Explore the Christmas tea table" data-src="assets/images/sunroom-hotspot-2.webp" data-alt="Close-up looking down at the Christmas tea table with teapot, cups, cookies, poinsettia and glowing lantern." style="--left:44.0430%;--top:40.9091%;--width:18.1152%;--height:52.0528%;--aura-x:50%;--aura-y:52%;--aura-w:92%;--aura-h:88%"></button>
+  </div>
+  <button class="nav nav-prev" id="prev" type="button" aria-label="Pan left">&#8249;</button>
+  <button class="nav nav-next" id="next" type="button" aria-label="Pan right">&#8250;</button>
+  <div class="hotspot-viewer" id="hotspotViewer" hidden role="dialog" aria-modal="true" aria-label="Sunroom close-up">
+    <img id="hotspotImage" alt="" draggable="false" decoding="async">
+  </div>
+</main>
+<script src="shared/panorama-room.js" defer></script>
+</body>
+</html>

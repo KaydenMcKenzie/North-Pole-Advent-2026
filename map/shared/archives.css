@@ -1,0 +1,27 @@
+[hidden]{display:none!important}
+.archive-issue{position:absolute;z-index:9;display:block;border:0;outline:0;background:transparent;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.archive-issue::before,.archive-issue::after{content:"";position:absolute;left:50%;top:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.84);transition:opacity .2s ease,transform .2s ease;mix-blend-mode:screen}
+.archive-issue::before{width:116%;height:116%;border-radius:18%;background:radial-gradient(ellipse at center,rgba(255,250,208,.36) 0%,rgba(255,225,120,.31) 34%,rgba(255,185,62,.20) 61%,rgba(255,153,36,0) 100%);filter:blur(13px)}
+.archive-issue::after{width:94%;height:94%;border-radius:14%;background:radial-gradient(ellipse at center,rgba(255,255,238,.25) 0%,rgba(255,228,128,.20) 44%,rgba(255,176,64,0) 100%);filter:blur(9px)}
+.archive-issue:hover::before,.archive-issue:hover::after,.archive-issue:focus-visible::before,.archive-issue:focus-visible::after,.archive-issue.touch-active::before,.archive-issue.touch-active::after{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.archive-issue:focus-visible{outline:0}
+/* Issue cover positions within the approved 2048x682 panorama. */
+.issue-1{left:32.55%;top:27.7%;width:6.25%;height:19.2%}
+.issue-2{left:39.05%;top:27.7%;width:6.25%;height:19.2%}
+.issue-3{left:45.65%;top:27.7%;width:6.25%;height:19.2%}
+.issue-4{left:52.30%;top:27.7%;width:6.25%;height:19.2%}
+.issue-5{left:32.55%;top:52.9%;width:6.25%;height:19.2%}
+.issue-6{left:39.05%;top:52.9%;width:6.25%;height:19.2%}
+.issue-7{left:45.65%;top:52.9%;width:6.25%;height:19.2%}
+.issue-8{left:52.30%;top:52.9%;width:6.25%;height:19.2%}
+@media(prefers-reduced-motion:reduce){.archive-issue::before,.archive-issue::after{transition:none}}
+
+.archive-clippings{left:74.8%;top:27.0%;width:10.2%;height:52.0%}
+.archive-desk{left:25.5%;top:68.0%;width:41.0%;height:31.0%}
+.archive-return{left:87.85%;top:19.7%;width:10.2%;height:31.2%}
+.archive-return{position:absolute;z-index:9;display:block;border:0;outline:0;background:transparent;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.archive-return::before,.archive-return::after{content:"";position:absolute;left:50%;top:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(.84);transition:opacity .2s ease,transform .2s ease;mix-blend-mode:screen}
+.archive-return::before{width:118%;height:118%;border-radius:42%;background:radial-gradient(ellipse at center,rgba(255,250,208,.38) 0%,rgba(255,225,120,.34) 32%,rgba(255,185,62,.23) 58%,rgba(255,153,36,0) 100%);filter:blur(15px)}
+.archive-return::after{width:92%;height:92%;border-radius:44%;background:radial-gradient(ellipse at center,rgba(255,255,238,.28) 0%,rgba(255,228,128,.24) 42%,rgba(255,176,64,0) 100%);filter:blur(10px)}
+.archive-return:hover::before,.archive-return:hover::after,.archive-return:focus-visible::before,.archive-return:focus-visible::after,.archive-return.touch-active::before,.archive-return.touch-active::after{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.archive-return:focus-visible{outline:0}
