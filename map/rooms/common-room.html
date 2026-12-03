@@ -116,13 +116,15 @@ function clamp(x) { return Math.max(0, Math.min(maxScroll(), x)); }
 function navUpdate() {
   prev.disabled = target < 1;
   next.disabled = target >= maxScroll() - 1;
-}
+; schedulePan();}
 function panBy(delta) { target = clamp(target + delta); navUpdate(); }
-function animate() {
+let panFramePending=false;
+function schedulePan(){if(!panFramePending&&current!==target){panFramePending=true;requestAnimationFrame(animate)}}
+function animate(){panFramePending=false;if(current===target)return;
   current += (target - current) * .14;
   if (Math.abs(target - current) < .1) current = target;
   w.style.transform = `translate3d(${-current}px,-50%,0)`;
-  requestAnimationFrame(animate);
+  schedulePan();
 }
 function recenter() {
   current = target = clamp(maxScroll() * .5);
@@ -180,7 +182,7 @@ document.addEventListener('keydown', e => {
 window.addEventListener('resize', recenter);
 window.addEventListener('load', recenter);
 recenter();
-requestAnimationFrame(animate);
+
 
 
 // Common Room hotspots open on click or tap.

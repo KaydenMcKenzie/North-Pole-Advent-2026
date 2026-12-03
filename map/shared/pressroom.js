@@ -3,9 +3,11 @@ const view=document.getElementById('view'),world=document.getElementById('world'
 let current=0,target=0,dragging=false,originX=0,originTarget=0,activePointer=null;
 const maxScroll=()=>Math.max(0,world.offsetWidth-view.clientWidth),clamp=x=>Math.max(0,Math.min(maxScroll(),x));
 function apply(){world.style.transform=`translate3d(${-current}px,0,0)`}
-function navUpdate(){prev.disabled=target<1;next.disabled=target>=maxScroll()-1}
+function navUpdate(){prev.disabled=target<1;next.disabled=target>=maxScroll()-1; schedulePan();}
 function panBy(d){target=clamp(target+d);navUpdate()}
-function animate(){current+=(target-current)*.14;if(Math.abs(target-current)<.1)current=target;apply();requestAnimationFrame(animate)}
+let panFramePending=false;
+function schedulePan(){if(!panFramePending&&current!==target){panFramePending=true;requestAnimationFrame(animate)}}
+function animate(){panFramePending=false;if(current===target)return;current+=(target-current)*.14;if(Math.abs(target-current)<.1)current=target;apply();schedulePan();}
 function recenter(){current=target=clamp(maxScroll()*.5);apply();navUpdate()}
 prev.addEventListener('click',()=>panBy(-Math.min(view.clientWidth*.42,520)));
 next.addEventListener('click',()=>panBy(Math.min(view.clientWidth*.42,520)));
@@ -96,5 +98,5 @@ window.addEventListener('keydown',e=>{
 
 document.querySelector('.panorama').addEventListener('load',recenter);
 configureBoard();configurePress();
-recenter();animate();
+recenter();
 })();

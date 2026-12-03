@@ -10,9 +10,11 @@ const hotspots=[...document.querySelectorAll('.hotspot')];
 let current=0,target=0,dragging=false,originX=0,originTarget=0,activePointer=null,lastPointerType='mouse',lastOpenedHotspot=null;
 const maxScroll=()=>Math.max(0,w.offsetWidth-v.clientWidth);
 const clamp=x=>Math.max(0,Math.min(maxScroll(),x));
-function navUpdate(){prev.disabled=target<1;next.disabled=target>=maxScroll()-1}
+function navUpdate(){prev.disabled=target<1;next.disabled=target>=maxScroll()-1; schedulePan();}
 function panBy(delta){target=clamp(target+delta);navUpdate()}
-function animate(){current+=(target-current)*.14;if(Math.abs(target-current)<.1)current=target;w.style.transform=`translate3d(${-current}px,0,0)`;requestAnimationFrame(animate)}
+let panFramePending=false;
+function schedulePan(){if(!panFramePending&&current!==target){panFramePending=true;requestAnimationFrame(animate)}}
+function animate(){panFramePending=false;if(current===target)return;current+=(target-current)*.14;if(Math.abs(target-current)<.1)current=target;w.style.transform=`translate3d(${-current}px,0,0)`;schedulePan();}
 function recenter(){current=target=clamp(maxScroll()*.5);w.style.transform=`translate3d(${-current}px,0,0)`;navUpdate()}
 function clearArmed(except=null){hotspots.forEach(h=>{if(h!==except){h.classList.remove('is-armed');h.setAttribute('aria-pressed','false')}})}
 function armHotspot(h){clearArmed(h);h.classList.add('is-armed');h.setAttribute('aria-pressed','true')}
@@ -35,5 +37,5 @@ document.addEventListener('keydown',e=>{if(!viewer.hidden){if(e.key==='Escape'){
 window.addEventListener('resize',recenter);
 function preloadCloseups(){const c=navigator.connection||navigator.mozConnection||navigator.webkitConnection;if(c&&(c.saveData||/2g/.test(c.effectiveType||'')))return;const load=()=>hotspots.forEach(h=>{const img=new Image();img.decoding='async';img.src=h.dataset.src});if('requestIdleCallback'in window)requestIdleCallback(load,{timeout:2500});else setTimeout(load,1200)}
 const panorama=document.querySelector('.panorama');if(panorama.complete)preloadCloseups();else panorama.addEventListener('load',preloadCloseups,{once:true});
-recenter();requestAnimationFrame(animate);
+recenter();
 })();
