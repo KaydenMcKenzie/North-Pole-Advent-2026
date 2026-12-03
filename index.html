@@ -15,6 +15,21 @@
 </head>
 <body class="advent-2026-review">
 <canvas id="snowCanvas" style="visibility:hidden"></canvas>
+<!-- Existing exploration banner restored to its original position above the Advent courtyard. -->
+<header class="site-header">
+  <div class="village-banner">
+    <img alt="2026 Christmas Calendar - Magical North Pole Village" class="village-image" src="assets/img/courtyard-fast/village-1920.webp" srcset="assets/img/courtyard-fast/village-1280.webp 1280w, assets/img/courtyard-fast/village-1920.webp 1920w, assets/img/north-pole-village.webp 2400w" sizes="100vw" width="2400" height="960" fetchpriority="low" decoding="async" loading="lazy"/>
+    <a aria-label="Explore the Enchanted North Pole Map" class="village-hotspot north-pole-hotspot" href="map/index.html" title="Explore the Enchanted North Pole Map"></a>
+    <a aria-label="Enter Santa's Workshop" class="village-hotspot workshop-hotspot" href="map/maps/workshop.html" title="Enter Santa's Workshop"></a>
+    <a aria-label="Visit Elf Village" class="village-hotspot elf-hotspot" href="map/maps/elf-village/index.html" title="Visit Elf Village"></a>
+    <a aria-label="Visit Reindeer Stables" class="village-hotspot reindeer-hotspot" href="map/maps/reindeer-academy/index.html" title="Visit Reindeer Stables"></a>
+    <a aria-label="Explore Candy Cane Lane" class="village-hotspot candy-hotspot" href="map/rooms/candy-cane-confectionery.html" title="Explore Candy Cane Lane"></a>
+    <a aria-label="Enter the North Pole Gazette" class="village-hotspot gazette-hotspot" href="map/rooms/gazette-pressroom.html" title="Enter the North Pole Gazette"></a>
+  </div>
+  <p class="subtitle">Welcome to the Magical North Pole! A new Christmas adventure awaits behind every door.</p>
+  <div class="toolbar"><button aria-pressed="false" id="snowToggle">❄️ Snow</button></div>
+</header>
+
 <section aria-label="The Enchanted Advent Courtyard" class="courtyard-section">
   <div class="advent-date-bar" id="adventDateBar">
     <div aria-live="polite" class="advent-date-status" role="status"><span aria-hidden="true" class="advent-date-star">✦</span><span id="adventTodayMessage">Checking the North Pole calendar…</span></div>
@@ -103,20 +118,7 @@
   </main>
   <p class="courtyard-review-note">DESIGN REVIEW  ·  Today’s door glows  ·  Click once to admire, again to open  ·  Esc to close</p>
 </section>
-<!-- Existing exploration banner retained below the Advent courtyard so it no longer competes with the primary courtyard load. -->
-<header class="site-header">
-  <div class="village-banner">
-    <img alt="2026 Christmas Calendar - Magical North Pole Village" class="village-image" src="assets/img/courtyard-fast/village-1920.webp" srcset="assets/img/courtyard-fast/village-1280.webp 1280w, assets/img/courtyard-fast/village-1920.webp 1920w, assets/img/north-pole-village.webp 2400w" sizes="100vw" width="2400" height="960" fetchpriority="low" decoding="async" loading="lazy"/>
-    <a aria-label="Explore the Enchanted North Pole Map" class="village-hotspot north-pole-hotspot" href="map/index.html" title="Explore the Enchanted North Pole Map"></a>
-    <a aria-label="Enter Santa's Workshop" class="village-hotspot workshop-hotspot" href="map/maps/workshop.html" title="Enter Santa's Workshop"></a>
-    <a aria-label="Visit Elf Village" class="village-hotspot elf-hotspot" href="map/maps/elf-village/index.html" title="Visit Elf Village"></a>
-    <a aria-label="Visit Reindeer Stables" class="village-hotspot reindeer-hotspot" href="map/maps/reindeer-academy/index.html" title="Visit Reindeer Stables"></a>
-    <a aria-label="Explore Candy Cane Lane" class="village-hotspot candy-hotspot" href="map/rooms/candy-cane-confectionery.html" title="Explore Candy Cane Lane"></a>
-    <a aria-label="Enter the North Pole Gazette" class="village-hotspot gazette-hotspot" href="map/rooms/gazette-pressroom.html" title="Enter the North Pole Gazette"></a>
-  </div>
-  <p class="subtitle">Welcome to the Magical North Pole! A new Christmas adventure awaits behind every door.</p>
-  <div class="toolbar"><button aria-pressed="false" id="snowToggle">❄️ Snow</button></div>
-</header>
+
 <dialog id="modal">
   <button aria-label="Close" class="close">×</button><h2 id="modalTitle"></h2><div id="modalContent"></div>
   <div class="modal-actions"><button class="mark-done">Mark as done ✅</button><button class="share">Share</button></div>
