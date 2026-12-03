@@ -33,26 +33,4 @@ function configureArchives(){
 }
 configureArchives();
 
-let armedIssue=null,armedTimer=null;
-touchLinks.forEach(link=>{
-  link.addEventListener('click',event=>{
-    if(!matchMedia('(pointer:coarse)').matches)return;
-    event.preventDefault();
-    if(armedIssue===link&&link.classList.contains('touch-active')){
-      link.classList.remove('touch-active');
-      armedIssue=null;
-      clearTimeout(armedTimer);
-      location.assign(link.href);
-    }else{
-      touchLinks.forEach(x=>x.classList.remove('touch-active')); 
-      link.classList.add('touch-active');
-      armedIssue=link;
-      clearTimeout(armedTimer);
-      armedTimer=setTimeout(()=>{
-        link.classList.remove('touch-active');
-        if(armedIssue===link)armedIssue=null;
-      },2600);
-    }
-  });
-});
 })();

@@ -80,14 +80,13 @@ function openPressIssue(){const issue=pressHotspot.dataset.issue;if(issue)locati
   stage.addEventListener('click',e=>{if(e.target.closest('.detail-hotspot'))return;closeTopDetail()});
 });
 
-// Desktop: click opens. Touch: first tap reveals the approved aura, second tap opens.
-let armed=null,timer=null;
+// Desktop click and mobile tap open directly.
 function activateMainHotspot(h){const a=h.dataset.action;if(a==='shelves')openShelves(h);else if(a==='board')openBoard(h);else if(a==='press')openPressIssue();else if(a==='archives')location.assign('gazette-archives.html');else if(a==='exit')location.assign('../../index.html')}
-function wireTwoTap(el,action){el.addEventListener('click',e=>{e.stopPropagation();if(e.detail===0){action();return}if(matchMedia('(pointer:coarse)').matches){e.preventDefault();if(armed===el&&el.classList.contains('touch-active')){el.classList.remove('touch-active');armed=null;clearTimeout(timer);action()}else{document.querySelectorAll('.press-hotspot.touch-active,.detail-hotspot.touch-active').forEach(x=>x.classList.remove('touch-active'));el.classList.add('touch-active');armed=el;clearTimeout(timer);timer=setTimeout(()=>{el.classList.remove('touch-active');if(armed===el)armed=null},2600)}}else action()})}
+function wireOneTap(el,action){el.addEventListener('click',e=>{e.stopPropagation();action()})}
 document.querySelector('.exit-door').setAttribute('aria-label','Return to the North Pole homepage');
-document.querySelectorAll('.press-hotspot[data-action]').forEach(h=>wireTwoTap(h,()=>activateMainHotspot(h)));
-wireTwoTap(document.querySelector('.classified-label'),()=>{closeDetail(shelfDetail);openDetail(classifiedDetail,returnFocus)});
-wireTwoTap(reindeerHotspot,()=>showMessage('Reindeer Report','The Reindeer Report will be added here when its clue artwork is complete.',reindeerHotspot));
+document.querySelectorAll('.press-hotspot[data-action]').forEach(h=>wireOneTap(h,()=>activateMainHotspot(h)));
+wireOneTap(document.querySelector('.classified-label'),()=>{closeDetail(shelfDetail);openDetail(classifiedDetail,returnFocus)});
+wireOneTap(reindeerHotspot,()=>showMessage('Reindeer Report','The Reindeer Report will be added here when its clue artwork is complete.',reindeerHotspot));
 
 window.addEventListener('keydown',e=>{
   if(e.key==='Escape'){if(!message.hidden){closeMessage();return}if(closeTopDetail())return}

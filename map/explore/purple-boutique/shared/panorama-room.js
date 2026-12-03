@@ -28,7 +28,7 @@ v.addEventListener('wheel',e=>{if(maxScroll()<=0)return;e.preventDefault();clear
 hotspots.forEach(h=>{
   h.setAttribute('aria-pressed','false');
   h.addEventListener('pointerdown',e=>{lastPointerType=e.pointerType||'mouse';e.stopPropagation()});
-  h.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();const touchLike=lastPointerType==='touch'||lastPointerType==='pen'||matchMedia('(hover:none)').matches;if(touchLike&&!h.classList.contains('is-armed')){armHotspot(h);return}openHotspot(h)});
+  h.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();openHotspot(h)});
 });
 viewer.addEventListener('pointerdown',e=>e.stopPropagation());viewer.addEventListener('click',closeHotspot);
 document.addEventListener('keydown',e=>{if(!viewer.hidden){if(e.key==='Escape'){e.preventDefault();closeHotspot()}return}if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();clearArmed();panBy(e.key==='ArrowLeft'?-210:210)}});

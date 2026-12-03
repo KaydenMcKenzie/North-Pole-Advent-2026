@@ -183,26 +183,17 @@ recenter();
 requestAnimationFrame(animate);
 
 
-// Common Room hotspots. Desktop opens on click; touch uses first tap for aura, second tap to open.
+// Common Room hotspots open on click or tap.
 const detail=document.getElementById('detail');
 const detailImg=document.getElementById('detailImg');
 function openDetail(src){ detailImg.src=src; detail.classList.add('open'); detail.setAttribute('aria-hidden','false'); }
 function closeDetail(){ detail.classList.remove('open'); detail.setAttribute('aria-hidden','true'); detailImg.removeAttribute('src'); }
 detail.addEventListener('click',closeDetail);
-let armedHotspot=null,armedTimer=null;
 document.querySelectorAll('.hotspot').forEach(h=>{
   h.addEventListener('click',e=>{
     e.preventDefault(); e.stopPropagation();
     const src=h.dataset.src;
-    if(matchMedia('(pointer:coarse)').matches){
-      if(armedHotspot===h && h.classList.contains('touch-active')){
-        h.classList.remove('touch-active'); armedHotspot=null; clearTimeout(armedTimer); openDetail(src);
-      }else{
-        document.querySelectorAll('.hotspot.touch-active').forEach(x=>x.classList.remove('touch-active'));
-        h.classList.add('touch-active'); armedHotspot=h; clearTimeout(armedTimer);
-        armedTimer=setTimeout(()=>{h.classList.remove('touch-active'); if(armedHotspot===h) armedHotspot=null;},2600);
-      }
-    }else openDetail(src);
+    openDetail(src);
   });
 });
 window.addEventListener('keydown',e=>{ if(e.key==='Escape' && detail.classList.contains('open')){ e.preventDefault(); closeDetail(); } });
