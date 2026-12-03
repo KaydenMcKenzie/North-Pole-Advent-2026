@@ -78,7 +78,7 @@ function refreshDoorAvailability(){
       : isToday
       ? `Today's door: December ${day}, ${ADVENT_2026_DAYS[day].title}. View door in full detail.`
       : `Revisit Day ${day}: ${ADVENT_2026_DAYS[day].title}.`);
-    btn.title=locked?`December ${day} — locked`:isToday?`December ${day} — today's magical door`:`Revisit December ${day}`;
+    btn.removeAttribute('title');
   }
   if(LOCAL_REVIEW){
     dateStatus.textContent=`Testing December ${state.today}: only Door ${state.today} zooms into the centre. Earlier doors can be revisited.`;
