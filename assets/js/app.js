@@ -273,7 +273,7 @@ $share.addEventListener("click", async () => {
 
   const ctx = canvas.getContext("2d");
   let rafId = null;
-  let snowEnabled = true;
+  let snowEnabled = false;
 
   const flakes = Array.from({ length: 120 }, () => ({
     x: Math.random() * window.innerWidth,
@@ -318,7 +318,7 @@ $share.addEventListener("click", async () => {
   });
 
   window.addEventListener("resize", resize);
-  start();
+  $snowBtn.setAttribute("aria-pressed", "false");
 })();
 
 // ================================
