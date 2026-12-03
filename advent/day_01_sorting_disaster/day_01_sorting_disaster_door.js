@@ -16,6 +16,7 @@ const dailyArtwork=(()=>{
  const section=id=>ready(document.querySelector('#'+id+' img'));
  const doors=Promise.all([ready(document.getElementById('frame')),ready(document.getElementById('panel'))]);
  const arrival=doors.then(()=>section('scene'));
+ arrival.then(()=>{const link=document.createElement('link');link.rel='prefetch';link.as='document';link.href='sorting_disaster_game/index.html';document.head.appendChild(link);const first=new Image();first.src='sorting_disaster_game/assets/gideon-entrance/pose-01.webp';});
  const recognition=arrival.then(()=>section('recognition'));
  const intro=recognition.then(()=>section('introduction'));
  return {doors,arrival,recognition,intro,victory:()=>section('victory')};
