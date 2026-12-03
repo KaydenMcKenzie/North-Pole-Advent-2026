@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
@@ -15,75 +14,131 @@
 </style>
 </head>
 <body class="advent-2026-review">
-<!-- Snow background canvas -->
-<canvas id="snowCanvas"></canvas>
-<header class="site-header">
-<div class="village-banner">
-<img alt="2026 Christmas Calendar - Magical North Pole Village" class="village-image" src="assets/img/courtyard-fast/village-1920.webp" srcset="assets/img/courtyard-fast/village-1280.webp 1280w, assets/img/courtyard-fast/village-1920.webp 1920w, assets/img/north-pole-village.webp 2400w" sizes="100vw" width="2400" height="960" fetchpriority="high" decoding="async"/>
-<!-- Enchanted North Pole Map -->
-<a aria-label="Explore the Enchanted North Pole Map" class="village-hotspot north-pole-hotspot" href="map/index.html" title="Explore the Enchanted North Pole Map"></a>
-<!-- Santa's Workshop -->
-<a aria-label="Enter Santa's Workshop" class="village-hotspot workshop-hotspot" href="map/maps/workshop.html" title="Enter Santa's Workshop"></a>
-<!-- Elf Village -->
-<a aria-label="Visit Elf Village" class="village-hotspot elf-hotspot" href="map/maps/elf-village/index.html" title="Visit Elf Village"></a>
-<!-- Reindeer Stables -->
-<a aria-label="Visit Reindeer Stables" class="village-hotspot reindeer-hotspot" href="map/maps/reindeer-academy/index.html" title="Visit Reindeer Stables"></a>
-<!-- Candy Cane Lane -->
-<a aria-label="Explore Candy Cane Lane" class="village-hotspot candy-hotspot" href="map/rooms/candy-cane-confectionery.html" title="Explore Candy Cane Lane"></a>
-<!-- North Pole Gazette -->
-<a aria-label="Enter the North Pole Gazette" class="village-hotspot gazette-hotspot" href="map/rooms/gazette-pressroom.html" title="Enter the North Pole Gazette"></a>
-</div>
-<p class="subtitle">
-    Welcome to the Magical North Pole!
-    A new Christmas adventure awaits behind every door.
-  </p>
-<div class="toolbar">
-<button aria-pressed="true" id="snowToggle">
-      ❄️ Snow
-    </button>
-</div>
-</header>
+<canvas id="snowCanvas" style="visibility:hidden"></canvas>
 <section aria-label="The Enchanted Advent Courtyard" class="courtyard-section">
-
-<div class="advent-date-bar" id="adventDateBar"><div aria-live="polite" class="advent-date-status" role="status"><span aria-hidden="true" class="advent-date-star">✦</span><span id="adventTodayMessage">Checking the North Pole calendar…</span></div><div class="advent-review-tools" hidden="" id="adventReviewTools"><label for="adventPreviewDay">Review a December door</label><select aria-label="Simulated December day" id="adventPreviewDay"></select><span class="preview-pill">LOCAL DESIGN PREVIEW</span></div></div><div aria-label="Courtyard navigation" class="courtyard-scroll-controls"><button aria-label="Scroll courtyard left" id="courtyardLeft" type="button">❮</button><span>Explore the courtyard • Swipe or use the arrows</span><button aria-label="Scroll courtyard right" id="courtyardRight" type="button">❯</button></div>
-<main aria-label="25 interactive North Pole doors" class="advent-courtyard" id="calendar">
-<div class="courtyard-stage"><img alt="" aria-hidden="true" class="canva-architecture" decoding="async" loading="lazy" src="assets/img/canva-scene/terrace-1.webp" style="--level:1;"/><button aria-label="Advent Day 1 (checking availability)" class="advent-entrance" data-day="1" style="--x:19.677033%;--y:13.390011%;--w:8.552632%;--h:22.104145%;--depth:2;" title="December 1" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-01.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button><button aria-label="Advent Day 2 (checking availability)" class="advent-entrance" data-day="2" style="--x:28.708134%;--y:13.390011%;--w:8.133971%;--h:22.104145%;--depth:2;" title="December 2" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-02.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button><button aria-label="Advent Day 3 (checking availability)" class="advent-entrance" data-day="3" style="--x:37.141148%;--y:13.390011%;--w:8.373206%;--h:21.997875%;--depth:2;" title="December 3" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-03.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button><button aria-label="Advent Day 4 (checking availability)" class="advent-entrance" data-day="4" style="--x:45.933014%;--y:13.390011%;--w:8.433014%;--h:21.785335%;--depth:2;" title="December 4" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-04.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button><button aria-label="Advent Day 5 (checking availability)" class="advent-entrance" data-day="5" style="--x:54.844498%;--y:13.390011%;--w:8.313397%;--h:22.104145%;--depth:2;" title="December 5" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-05.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button><button aria-label="Advent Day 6 (checking availability)" class="advent-entrance" data-day="6" style="--x:63.696172%;--y:13.496281%;--w:8.014354%;--h:21.891605%;--depth:2;" title="December 6" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-06.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button><button aria-label="Advent Day 7 (checking availability)" class="advent-entrance" data-day="7" style="--x:72.009569%;--y:13.496281%;--w:7.954545%;--h:21.891605%;--depth:2;" title="December 7" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-07.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button><img alt="" aria-hidden="true" class="canva-architecture" decoding="async" loading="lazy" src="assets/img/canva-scene/terrace-2.webp" style="--level:3;"/><button aria-label="Advent Day 8 (checking availability)" class="advent-entrance" data-day="8" style="--x:16.866029%;--y:31.562168%;--w:8.612440%;--h:22.104145%;--depth:4;" title="December 8" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-08.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button><button aria-label="Advent Day 9 (checking availability)" class="advent-entrance" data-day="9" style="--x:25.956938%;--y:31.562168%;--w:8.851675%;--h:22.104145%;--depth:4;" title="December 9" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-09.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button><button aria-label="Advent Day 10 (checking availability)" class="advent-entrance" data-day="10" style="--x:35.944976%;--y:31.562168%;--w:8.791866%;--h:22.104145%;--depth:4;" title="December 10" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-10.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button><button aria-label="Advent Day 11 (checking availability)" class="advent-entrance" data-day="11" style="--x:45.514354%;--y:31.562168%;--w:8.971292%;--h:22.104145%;--depth:4;" title="December 11" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-11.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button><button aria-label="Advent Day 12 (checking availability)" class="advent-entrance" data-day="12" style="--x:55.263158%;--y:31.880978%;--w:8.612440%;--h:22.104145%;--depth:4;" title="December 12" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-12.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button><button aria-label="Advent Day 13 (checking availability)" class="advent-entrance" data-day="13" style="--x:64.653110%;--y:31.987248%;--w:8.791866%;--h:21.997875%;--depth:4;" title="December 13" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-13.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button><button aria-label="Advent Day 14 (checking availability)" class="advent-entrance" data-day="14" style="--x:74.162679%;--y:32.199787%;--w:8.851675%;--h:21.785335%;--depth:4;" title="December 14" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-14.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button><img alt="" aria-hidden="true" class="canva-architecture" decoding="async" loading="lazy" src="assets/img/canva-scene/terrace-3.webp" style="--level:5;"/><button aria-label="Advent Day 15 (checking availability)" class="advent-entrance" data-day="15" style="--x:15.131579%;--y:49.628055%;--w:8.851675%;--h:22.104145%;--depth:6;" title="December 15" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-15.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button><button aria-label="Advent Day 16 (checking availability)" class="advent-entrance" data-day="16" style="--x:25.598086%;--y:49.202976%;--w:8.612440%;--h:22.104145%;--depth:6;" title="December 16" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-16.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button><button aria-label="Advent Day 17 (checking availability)" class="advent-entrance" data-day="17" style="--x:35.825359%;--y:49.946865%;--w:8.193780%;--h:21.785335%;--depth:6;" title="December 17" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-17.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button><button aria-label="Advent Day 18 (checking availability)" class="advent-entrance" data-day="18" style="--x:45.633971%;--y:49.309245%;--w:8.732057%;--h:21.997875%;--depth:6;" title="December 18" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-18.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button><button aria-label="Advent Day 19 (checking availability)" class="advent-entrance" data-day="19" style="--x:55.801435%;--y:49.202976%;--w:9.031100%;--h:22.104145%;--depth:6;" title="December 19" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-19.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button><button aria-label="Advent Day 20 (checking availability)" class="advent-entrance" data-day="20" style="--x:65.909091%;--y:49.309245%;--w:9.270335%;--h:21.997875%;--depth:6;" title="December 20" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-20.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button><button aria-label="Advent Day 21 (checking availability)" class="advent-entrance" data-day="21" style="--x:75.897129%;--y:50.371945%;--w:8.971292%;--h:21.679065%;--depth:6;" title="December 21" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-21.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button><img alt="" aria-hidden="true" class="canva-architecture" decoding="async" loading="lazy" src="assets/img/canva-scene/terrace-4.webp" style="--level:7;"/><button aria-label="Advent Day 22 (checking availability)" class="advent-entrance" data-day="22" style="--x:29.126794%;--y:65.568544%;--w:8.492823%;--h:23.060574%;--depth:8;" title="December 22" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-22.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button><button aria-label="Advent Day 23 (checking availability)" class="advent-entrance" data-day="23" style="--x:39.892344%;--y:65.037194%;--w:9.031100%;--h:23.060574%;--depth:8;" title="December 23" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-23.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button><button aria-label="Advent Day 24 (checking availability)" class="advent-entrance" data-day="24" style="--x:51.076555%;--y:65.781084%;--w:8.791866%;--h:22.954304%;--depth:8;" title="December 24" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-24.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button><button aria-label="Advent Day 25 (checking availability)" class="advent-entrance" data-day="25" style="--x:62.739234%;--y:65.674814%;--w:8.313397%;--h:22.954304%;--depth:8;" title="December 25" type="button"><img alt="" decoding="async" draggable="false" loading="lazy" src="assets/img/courtyard-fast/door-25.webp"/><span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span></button></div>
-</main>
-<p class="courtyard-review-note">DESIGN REVIEW  ·  Today’s door glows  ·  Click once to admire, again to open  ·  Esc to close</p>
+  <div class="advent-date-bar" id="adventDateBar">
+    <div aria-live="polite" class="advent-date-status" role="status"><span aria-hidden="true" class="advent-date-star">✦</span><span id="adventTodayMessage">Checking the North Pole calendar…</span></div>
+    <div class="advent-review-tools" hidden="" id="adventReviewTools"><label for="adventPreviewDay">Review a December door</label><select aria-label="Simulated December day" id="adventPreviewDay"></select><span class="preview-pill">LOCAL DESIGN PREVIEW</span></div>
+  </div>
+  <div aria-label="Courtyard navigation" class="courtyard-scroll-controls"><button aria-label="Scroll courtyard left" id="courtyardLeft" type="button">❮</button><span>Explore the courtyard • Swipe or use the arrows</span><button aria-label="Scroll courtyard right" id="courtyardRight" type="button">❯</button></div>
+  <main aria-label="25 interactive North Pole doors" class="advent-courtyard" id="calendar">
+    <div class="courtyard-stage">
+      <img alt="North Pole Advent Calendar courtyard with all 25 doors" class="courtyard-base" decoding="async" fetchpriority="high" src="assets/img/courtyard-final.webp" width="1672" height="941" draggable="false"/>
+      <button aria-label="Advent Day 1 (checking availability)" class="advent-entrance" data-day="1" style="--x:19.677033%;--y:13.390011%;--w:8.552632%;--h:22.104145%;--depth:2;" title="December 1" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+      <button aria-label="Advent Day 2 (checking availability)" class="advent-entrance" data-day="2" style="--x:28.708134%;--y:13.390011%;--w:8.133971%;--h:22.104145%;--depth:2;" title="December 2" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+      <button aria-label="Advent Day 3 (checking availability)" class="advent-entrance" data-day="3" style="--x:37.141148%;--y:13.390011%;--w:8.373206%;--h:21.997875%;--depth:2;" title="December 3" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+      <button aria-label="Advent Day 4 (checking availability)" class="advent-entrance" data-day="4" style="--x:45.933014%;--y:13.390011%;--w:8.433014%;--h:21.785335%;--depth:2;" title="December 4" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+      <button aria-label="Advent Day 5 (checking availability)" class="advent-entrance" data-day="5" style="--x:54.844498%;--y:13.390011%;--w:8.313397%;--h:22.104145%;--depth:2;" title="December 5" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+      <button aria-label="Advent Day 6 (checking availability)" class="advent-entrance" data-day="6" style="--x:63.696172%;--y:13.496281%;--w:8.014354%;--h:21.891605%;--depth:2;" title="December 6" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+      <button aria-label="Advent Day 7 (checking availability)" class="advent-entrance" data-day="7" style="--x:72.009569%;--y:13.496281%;--w:7.954545%;--h:21.891605%;--depth:2;" title="December 7" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+      <button aria-label="Advent Day 8 (checking availability)" class="advent-entrance" data-day="8" style="--x:16.866029%;--y:31.562168%;--w:8.612440%;--h:22.104145%;--depth:4;" title="December 8" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+      <button aria-label="Advent Day 9 (checking availability)" class="advent-entrance" data-day="9" style="--x:25.956938%;--y:31.562168%;--w:8.851675%;--h:22.104145%;--depth:4;" title="December 9" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+      <button aria-label="Advent Day 10 (checking availability)" class="advent-entrance" data-day="10" style="--x:35.944976%;--y:31.562168%;--w:8.791866%;--h:22.104145%;--depth:4;" title="December 10" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+      <button aria-label="Advent Day 11 (checking availability)" class="advent-entrance" data-day="11" style="--x:45.514354%;--y:31.562168%;--w:8.971292%;--h:22.104145%;--depth:4;" title="December 11" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+      <button aria-label="Advent Day 12 (checking availability)" class="advent-entrance" data-day="12" style="--x:55.263158%;--y:31.880978%;--w:8.612440%;--h:22.104145%;--depth:4;" title="December 12" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+      <button aria-label="Advent Day 13 (checking availability)" class="advent-entrance" data-day="13" style="--x:64.653110%;--y:31.987248%;--w:8.791866%;--h:21.997875%;--depth:4;" title="December 13" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+      <button aria-label="Advent Day 14 (checking availability)" class="advent-entrance" data-day="14" style="--x:74.162679%;--y:32.199787%;--w:8.851675%;--h:21.785335%;--depth:4;" title="December 14" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+      <button aria-label="Advent Day 15 (checking availability)" class="advent-entrance" data-day="15" style="--x:15.131579%;--y:49.628055%;--w:8.851675%;--h:22.104145%;--depth:6;" title="December 15" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+      <button aria-label="Advent Day 16 (checking availability)" class="advent-entrance" data-day="16" style="--x:25.598086%;--y:49.202976%;--w:8.612440%;--h:22.104145%;--depth:6;" title="December 16" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+      <button aria-label="Advent Day 17 (checking availability)" class="advent-entrance" data-day="17" style="--x:35.825359%;--y:49.946865%;--w:8.193780%;--h:21.785335%;--depth:6;" title="December 17" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+      <button aria-label="Advent Day 18 (checking availability)" class="advent-entrance" data-day="18" style="--x:45.633971%;--y:49.309245%;--w:8.732057%;--h:21.997875%;--depth:6;" title="December 18" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+      <button aria-label="Advent Day 19 (checking availability)" class="advent-entrance" data-day="19" style="--x:55.801435%;--y:49.202976%;--w:9.031100%;--h:22.104145%;--depth:6;" title="December 19" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+      <button aria-label="Advent Day 20 (checking availability)" class="advent-entrance" data-day="20" style="--x:65.909091%;--y:49.309245%;--w:9.270335%;--h:21.997875%;--depth:6;" title="December 20" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+      <button aria-label="Advent Day 21 (checking availability)" class="advent-entrance" data-day="21" style="--x:75.897129%;--y:50.371945%;--w:8.971292%;--h:21.679065%;--depth:6;" title="December 21" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+      <button aria-label="Advent Day 22 (checking availability)" class="advent-entrance" data-day="22" style="--x:29.126794%;--y:65.568544%;--w:8.492823%;--h:23.060574%;--depth:8;" title="December 22" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+      <button aria-label="Advent Day 23 (checking availability)" class="advent-entrance" data-day="23" style="--x:39.892344%;--y:65.037194%;--w:9.031100%;--h:23.060574%;--depth:8;" title="December 23" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+      <button aria-label="Advent Day 24 (checking availability)" class="advent-entrance" data-day="24" style="--x:51.076555%;--y:65.781084%;--w:8.791866%;--h:22.954304%;--depth:8;" title="December 24" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+      <button aria-label="Advent Day 25 (checking availability)" class="advent-entrance" data-day="25" style="--x:62.739234%;--y:65.674814%;--w:8.313397%;--h:22.954304%;--depth:8;" title="December 25" type="button">
+        <span aria-hidden="true" class="magical-sparkles">✦ ✧ ✦</span>
+      </button>
+    </div>
+  </main>
+  <p class="courtyard-review-note">DESIGN REVIEW  ·  Today’s door glows  ·  Click once to admire, again to open  ·  Esc to close</p>
 </section>
+<!-- Existing exploration banner retained below the Advent courtyard so it no longer competes with the primary courtyard load. -->
+<header class="site-header">
+  <div class="village-banner">
+    <img alt="2026 Christmas Calendar - Magical North Pole Village" class="village-image" src="assets/img/courtyard-fast/village-1920.webp" srcset="assets/img/courtyard-fast/village-1280.webp 1280w, assets/img/courtyard-fast/village-1920.webp 1920w, assets/img/north-pole-village.webp 2400w" sizes="100vw" width="2400" height="960" fetchpriority="low" decoding="async" loading="lazy"/>
+    <a aria-label="Explore the Enchanted North Pole Map" class="village-hotspot north-pole-hotspot" href="map/index.html" title="Explore the Enchanted North Pole Map"></a>
+    <a aria-label="Enter Santa's Workshop" class="village-hotspot workshop-hotspot" href="map/maps/workshop.html" title="Enter Santa's Workshop"></a>
+    <a aria-label="Visit Elf Village" class="village-hotspot elf-hotspot" href="map/maps/elf-village/index.html" title="Visit Elf Village"></a>
+    <a aria-label="Visit Reindeer Stables" class="village-hotspot reindeer-hotspot" href="map/maps/reindeer-academy/index.html" title="Visit Reindeer Stables"></a>
+    <a aria-label="Explore Candy Cane Lane" class="village-hotspot candy-hotspot" href="map/rooms/candy-cane-confectionery.html" title="Explore Candy Cane Lane"></a>
+    <a aria-label="Enter the North Pole Gazette" class="village-hotspot gazette-hotspot" href="map/rooms/gazette-pressroom.html" title="Enter the North Pole Gazette"></a>
+  </div>
+  <p class="subtitle">Welcome to the Magical North Pole! A new Christmas adventure awaits behind every door.</p>
+  <div class="toolbar"><button aria-pressed="false" id="snowToggle">❄️ Snow</button></div>
+</header>
 <dialog id="modal">
-<button aria-label="Close" class="close">×</button>
-<h2 id="modalTitle"></h2>
-<div id="modalContent"></div>
-<div class="modal-actions">
-<button class="mark-done">Mark as done ✅</button>
-<button class="share">Share</button>
-</div>
+  <button aria-label="Close" class="close">×</button><h2 id="modalTitle"></h2><div id="modalContent"></div>
+  <div class="modal-actions"><button class="mark-done">Mark as done ✅</button><button class="share">Share</button></div>
 </dialog>
-<footer class="site-footer">
-    Made with ❤️, cocoa, and carols.
-  </footer>
-<!-- Audio left in place but unused -->
+<footer class="site-footer">Made with ❤️, cocoa, and carols.</footer>
 <audio id="bgm" loop=""></audio>
 <dialog aria-label="Inspect the Advent doorway. Click the enlarged door again to open, or press Escape to return." class="advent-focus-dialog" id="adventFocusDialog">
-<div class="advent-focus-shell">
-<div aria-hidden="true" class="advent-focus-aura"></div>
-<button aria-label="Open this Advent door" class="advent-focus-door" id="adventFocusDoor" type="button">
-<img alt="" draggable="false" id="adventFocusImage" src=""/>
-</button>
-<div aria-hidden="true" class="advent-open-flare">✦</div>
-</div>
+  <div class="advent-focus-shell"><div aria-hidden="true" class="advent-focus-aura"></div><button aria-label="Open this Advent door" class="advent-focus-door" id="adventFocusDoor" type="button"><img alt="" draggable="false" id="adventFocusImage" src=""/></button><div aria-hidden="true" class="advent-open-flare">✦</div></div>
 </dialog>
 <dialog aria-labelledby="advent2026Title" class="advent-dialog" id="advent2026Dialog">
-<div class="advent-dialog-body">
-<p class="advent-dialog-day" id="advent2026Day"></p>
-<h2 id="advent2026Title"></h2>
-<p id="advent2026Activity"></p>
-<p class="advent-dialog-hint">The door has opened! This is the activity preview stage. We will connect the approved puzzle or adventure once its playable page is ready.</p>
-<button id="advent2026Close" type="button">Back to the courtyard</button>
-</div>
+  <div class="advent-dialog-body"><p class="advent-dialog-day" id="advent2026Day"></p><h2 id="advent2026Title"></h2><p id="advent2026Activity"></p><p class="advent-dialog-hint">The door has opened! This is the activity preview stage. We will connect the approved puzzle or adventure once its playable page is ready.</p><button id="advent2026Close" type="button">Back to the courtyard</button></div>
 </dialog>
 <script defer="" src="assets/js/app.js"></script>
 <script defer="" src="assets/js/advent25.js"></script>
+
+<script>
+window.addEventListener("DOMContentLoaded", function(){
+  var btn = document.getElementById("snowToggle");
+  var canvas = document.getElementById("snowCanvas");
+  if (btn && btn.getAttribute("aria-pressed") === "true") { btn.click(); }
+  if (canvas) { canvas.style.visibility = "visible"; }
+});
+</script>
 </body>
 </html>
