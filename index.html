@@ -12,6 +12,53 @@
 /* North Pole sign: permanent entrance to the explorable-map branch. */
 .north-pole-hotspot{left:4.7%;top:52.5%;width:12%;height:7%;transform:rotate(-4deg)}
 </style>
+
+<style id="courtyard-responsive-fix">
+/* Final flattened courtyard: scale the entire 1672x941 artwork to the available viewport. */
+.courtyard-section{
+  width:100% !important;
+  max-width:100% !important;
+  overflow:hidden !important;
+}
+.advent-courtyard{
+  display:block !important;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  overflow:hidden !important;
+  margin:0 auto !important;
+  padding:0 !important;
+}
+.courtyard-stage{
+  position:relative !important;
+  width:100% !important;
+  max-width:1672px !important;
+  min-width:0 !important;
+  height:auto !important;
+  aspect-ratio:1672 / 941 !important;
+  margin:0 auto !important;
+  overflow:hidden !important;
+  transform:none !important;
+}
+.courtyard-base{
+  position:absolute !important;
+  inset:0 !important;
+  display:block !important;
+  width:100% !important;
+  height:100% !important;
+  max-width:none !important;
+  object-fit:fill !important;
+}
+.advent-entrance{
+  position:absolute !important;
+  left:var(--x) !important;
+  top:var(--y) !important;
+  width:var(--w) !important;
+  height:var(--h) !important;
+}
+/* Old carousel/date UI is intentionally hidden; the courtyard now fits the screen. */
+#adventDateBar, .advent-date-bar, .courtyard-scroll-controls{display:none !important;}
+</style>
 </head>
 <body class="advent-2026-review">
 <canvas id="snowCanvas" style="visibility:hidden"></canvas>
@@ -31,11 +78,14 @@
 </header>
 
 <section aria-label="The Enchanted Advent Courtyard" class="courtyard-section">
-  <div class="advent-date-bar" id="adventDateBar">
-    <div aria-live="polite" class="advent-date-status" role="status"><span aria-hidden="true" class="advent-date-star">✦</span><span id="adventTodayMessage">Checking the North Pole calendar…</span></div>
-    <div class="advent-review-tools" hidden="" id="adventReviewTools"><label for="adventPreviewDay">Review a December door</label><select aria-label="Simulated December day" id="adventPreviewDay"></select><span class="preview-pill">LOCAL DESIGN PREVIEW</span></div>
+  <!-- Hidden hooks retained for existing Advent date logic; no visible status/navigation strip. -->
+  <div id="adventDateBar" hidden>
+    <span id="adventTodayMessage"></span>
+    <div id="adventReviewTools" hidden>
+      <label for="adventPreviewDay">Review a December door</label>
+      <select id="adventPreviewDay" aria-label="Simulated December day"></select>
+    </div>
   </div>
-  <div aria-label="Courtyard navigation" class="courtyard-scroll-controls"><button aria-label="Scroll courtyard left" id="courtyardLeft" type="button">❮</button><span>Explore the courtyard • Swipe or use the arrows</span><button aria-label="Scroll courtyard right" id="courtyardRight" type="button">❯</button></div>
   <main aria-label="25 interactive North Pole doors" class="advent-courtyard" id="calendar">
     <div class="courtyard-stage">
       <img alt="North Pole Advent Calendar courtyard with all 25 doors" class="courtyard-base" decoding="async" fetchpriority="high" src="assets/img/courtyard-final.webp" width="1672" height="941" draggable="false"/>
