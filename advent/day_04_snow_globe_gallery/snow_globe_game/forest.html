@@ -241,9 +241,9 @@
   </div>
   <div class="closeup" id="closeup" role="dialog" aria-modal="true" aria-label="Enchanted Forest close-up" hidden>
     <button type="button" class="closeup-close" id="closeupClose" aria-label="Close close-up">&#215;</button>
-    <div class="closeup-media" id="closeupMedia" style="--ratio:1672 / 941">
+    <div class="closeup-media" id="closeupMedia" style="--ratio:2400 / 1600">
       <img class="closeup-image" id="closeupImage" alt="">
-      <svg class="closeup-targets" id="firstFindLayer" viewBox="0 0 1672 941" aria-label="Find the owl on its branch" xmlns="http://www.w3.org/2000/svg">
+      <svg class="closeup-targets" id="firstFindLayer" viewBox="0 0 1672 941" preserveAspectRatio="none" aria-label="Find the owl on its branch" xmlns="http://www.w3.org/2000/svg">
         <g class="find-object" data-find-id="20" role="button" tabindex="0" aria-label="Find the owl on its branch">
           <polygon class="target-hit" points="56,105 202,92 248,160 215,243 75,260 32,194"/>
           <g class="discovery-ring" aria-hidden="true">
@@ -301,7 +301,7 @@
   const secondFindLayer=document.getElementById('secondFindLayer');
   const closeupClose=document.getElementById('closeupClose');
   const closeupData={
-    first:{src:'assets/Forest_Treehouse_Closeup.webp',alt:'Woodland cottage with an owl on a high branch',ratio:'1672 / 941'},
+    first:{src:'assets/Forest_Treehouse_Closeup.webp',alt:'Woodland cottage with an owl on a high branch',ratio:'2400 / 1600'},
     second:{src:'assets/Forest_Bridge_Closeup.webp',alt:'Snow-covered bridge with a hanging gold star and winter woodland animals',ratio:'1456 / 1088'}
   };
   let returnFocus=null;
