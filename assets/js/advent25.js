@@ -10,14 +10,14 @@ const ADVENT_2026_DAYS = {
   4:{title:'Snow Globe Gallery',activity:'Seek & Find'},
   5:{title:'Grand North Pole Library',activity:'Christmas Cryptogram'},
   6:{title:'Santa’s Fitness Center',activity:'Spot the Differences'},
-  7:{title:'Owlery',activity:'Christmas Carol Sequence'},
+  7:{title:'Owlery',activity:'Feathered Friends!'},
   8:{title:'Sleigh Hangar',activity:'Word Search'},
   9:{title:'Star Observatory',activity:'Christmas Codebreaker'},
   10:{title:'Grand Ball Room',activity:'LEFT/RIGHT Gift Exchange'},
   11:{title:'Frosty Pavilion',activity:'Holiday Hangman'},
   12:{title:'Dining Hall',activity:'Seating Logic Puzzle'},
   13:{title:'Winter Garden',activity:'Matching Letter Pairs'},
-  14:{title:'Santa’s Office',activity:'Coded Christmas Letter'},
+  14:{title:'Santa’s Office',activity:'Sudoku Puzzle'},
   15:{title:'Candy Cane Confectionery',activity:'Christmas Rebus'},
   16:{title:'Mechanical Room',activity:'Christmas Labyrinth'},
   17:{title:'Reindeer Stables',activity:'Reindeer Training Academy'},
@@ -140,11 +140,14 @@ for(const btn of buttons){
   if(day===4 && day<=state.availableThrough){window.location.href='advent/day_04_snow_globe_gallery/day_04_snow_globe_gallery_experience.html';return;}
   if(day===5 && day<=state.availableThrough){window.location.href='advent/day_05_library/day_05_library_experience.html';return;}
   if(day===6 && day<=state.availableThrough){window.location.href='advent/day_06_fitness_centre/day_06_fitness_centre_experience.html';return;}
+  if(day===7 && day<=state.availableThrough){window.location.href='advent/day_07_feathered_friends/index.html';return;}
   if(day===8 && day<=state.availableThrough){window.location.href='advent/day_08_sleigh_hangar/day_08_sleigh_hangar_experience.html';return;}
   if(day===9 && day<=state.availableThrough){window.location.href='advent/day_09_observatory/day_09_observatory_experience.html';return;}
   if(day===10 && day<=state.availableThrough){window.location.href='advent/day_10_ballroom/day_10_ballroom_experience.html';return;}
   if(day===11 && day<=state.availableThrough){window.location.href='advent/day_11_frosty_pavilion/day_11_frosty_pavilion_experience.html';return;}
   if(day===12 && day<=state.availableThrough){window.location.href='advent/day_12_dining_hall/day_12_dining_hall_experience.html';return;}
+   if(day===13 && day<=state.availableThrough){window.location.href='advent/day_13_winter_garden/day_13_winter_garden_experience.html';return;}
+   if(day===14 && day<=state.availableThrough){window.location.href='advent/day_14_santas_office/day_14_santas_office_experience.html';return;}
   if(day===state.today)showZoom(day,btn);
   else if(day<=state.availableThrough)openPreview(day); // Earlier days: replay, without the grand entrance.
   else refreshDoorAvailability();

@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#153e29">
+<title>Day 13 — Winter Garden | Find the Hidden Word</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { background: #153e29; overflow-x: auto; color: #f4e6bc; font-family: Georgia, serif; }
+  #game { position: relative; width: min(100vw, 1122px); min-width: 740px; aspect-ratio: 1122 / 1402; margin: 0 auto; isolation: isolate; container-type: inline-size; }
+  #art, #erased, #hotspots { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #art { display: block; user-select: none; -webkit-user-drag: none; }
+  #erased { pointer-events: none; z-index: 1; }
+  #hotspots { z-index: 2; }
+  /* Click targets are measured directly from the eight printed Canva boxes.
+     Absolutely no extra outlines or box borders are drawn by the game. */
+  #answer-boxes { position: absolute; z-index: 4; inset: 0; pointer-events: none; }
+  .answer-box { appearance: none; position: absolute; min-width: 0; border: 0; outline: 0; border-radius: 6px; padding: 0; margin: 0; display: flex; align-items: center; justify-content: center; background: transparent; box-shadow: none; color: #18472d; font: bold clamp(23px, 3.2cqw, 36px) Georgia, serif; cursor: pointer; pointer-events: auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .answer-box.selected::before, .answer-box:focus-visible::before { content: ''; position: absolute; inset: 5px 5px; border-radius: 5px; background: rgba(255, 238, 145, .52); box-shadow: inset 0 0 12px rgba(215, 154, 32, .24); pointer-events: none; }
+  .answer-box:disabled { opacity: 1; cursor: default; }
+  #answer-warning { position: absolute; z-index: 4; left: 25%; top: 87.9%; width: 50%; margin: 0; color: #8a1d1d; font: bold clamp(12px, 1.42cqw, 16px) Georgia, serif; line-height: 1.22; text-align: center; text-shadow: 0 1px 0 rgba(255, 250, 224, .9); opacity: 0; pointer-events: none; }
+  #answer-warning.visible { opacity: 1; }
+  .tile { appearance: none; display: block; position: absolute; padding: 0; margin: 0; border: 0; outline: 0; background: transparent; border-radius: 1px; cursor: pointer; touch-action: pan-x pan-y; -webkit-tap-highlight-color: transparent; }
+  .tile.selected { background: rgba(0, 69, 43, .16); box-shadow: inset 0 0 0 3px #ffde7d, inset 0 0 0 6px rgba(21, 71, 44, .8), 0 0 14px 3px rgba(255, 215, 117, .62); z-index: 3; }
+  .tile:focus-visible { outline: 3px solid #fff1a4; outline-offset: -4px; background: rgba(29, 89, 47, .1); }
+  .tile.cleared { cursor: default; pointer-events: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  @media (prefers-reduced-motion: reduce) { .tile { transition: none; } }
+</style>
+</head>
+<body>
+<main id="game" aria-label="Winter Garden hidden-word matching game">
+  <img id="art" src="assets/game_board.webp" alt="The Winter Garden: Find the Hidden Word. Match identical decorated letters and remove pairs until eight letters remain." width="1122" height="1402" draggable="false">
+  <canvas id="erased" width="1122" height="1402" aria-hidden="true"></canvas>
+  <div id="hotspots" role="group" aria-label="Letter grid, eight columns and twelve rows"></div>
+  <p id="answer-warning" role="status" aria-live="polite"></p>
+  <div id="answer-boxes" role="group" aria-label="Eight hidden-word answer boxes"></div>
+</main>
+<p class="sr-only" id="announcer" role="status" aria-live="polite"></p>
+<script>
+(() => {
+  'use strict';
+  const LETTER_ROWS = [
+    'AEGIROHT',
+    'WKCLMQKY',
+    'NEHSLJNA',
+    'BVGGSTNX',
+    'OFQSAZPR',
+    'CLPRFEIW',
+    'EIDMKRRG',
+    'XHYTAHSW',
+    'LZNFTQBE',
+    'GMJKTOQF',
+    'NKPGVLFP',
+    'FRSIDOIM'
+  ];
+  const X = [195, 291, 374, 459, 542, 626, 710, 794, 872];
+  const Y = [414, 480, 544, 608, 672, 737, 801, 865, 929, 993, 1057, 1120, 1182];
+  const W = 1122, H = 1402;
+  const ANSWER = 'TWINKLES';
+  const cover = document.getElementById('erased');
+  const ctx = cover.getContext('2d');
+  const host = document.getElementById('hotspots');
+  const announce = document.getElementById('announcer');
+  const answers = document.getElementById('answer-boxes');
+  const warning = document.getElementById('answer-warning');
+  const blank = new Image();
+  blank.src = 'assets/game_blank.webp';
+  let blankLoaded = false;
+  let selected = null;
+  const tiles = [];
+  const answerBoxes = [];
+  let answerSelected = null;
+  let warningTimeout = null;
+  function say(message) { announce.textContent = message; }
+  function clearWarning() { if (warningTimeout !== null) clearTimeout(warningTimeout); warningTimeout = null; warning.classList.remove('visible'); warning.textContent=''; }
+  function showWarning(message) { clearWarning(); warning.textContent = message; warning.classList.add('visible'); say(message); warningTimeout = setTimeout(clearWarning, 2500); }
+  function deselect() { if (selected !== null) tiles[selected].element.classList.remove('selected'); selected = null; }
+  function deselectAnswer() { if (answerSelected !== null) answerBoxes[answerSelected].classList.remove('selected'); answerSelected = null; }
+  function selectAnswer(index) { if (answerBoxes[index].disabled) return; deselect(); clearWarning(); if (answerSelected === index) { deselectAnswer(); say('Answer position deselected.'); return; } deselectAnswer(); answerSelected = index; answerBoxes[index].classList.add('selected'); say('Answer position ' + (index + 1) + ' selected. Now choose a remaining solo letter from the grid.'); }
+  ANSWER.split('').forEach((_, index) => {
+    const element = document.createElement('button');
+    element.type = 'button';
+    element.className = 'answer-box';
+    element.id = `answer-${index + 1}`;
+    // The artwork already contains these eight boxes; measured source-pixel bounds.
+    const boxX = [306, 365, 424, 483, 541, 600, 659, 718][index];
+    element.style.left = `${boxX / W * 100}%`;
+    element.style.top = `${1249 / H * 100}%`;
+    element.style.width = `${55 / W * 100}%`;
+    element.style.height = `${71 / H * 100}%`;
+    element.setAttribute('aria-label', `Answer position ${index + 1}, empty`);
+    element.addEventListener('click', () => selectAnswer(index));
+    answerBoxes.push(element); answers.appendChild(element);
+  });
+  function remainingCopies(letter) { return tiles.filter(t => !t.removed && t.letter === letter).length; }
+  function placeAnswer(tile) {
+    if (answerSelected === null) return;
+    if (remainingCopies(tile.letter) !== 1) { showWarning('This letter still has a matching pair.'); return; }
+    if (tile.letter !== ANSWER[answerSelected]) { showWarning('This letter does not belong in this spot. Try another position!'); return; }
+    const slot = answerBoxes[answerSelected];
+    slot.textContent = tile.letter;
+    slot.disabled = true;
+    slot.setAttribute('aria-label', `Answer position ${answerSelected + 1}: ${tile.letter}`);
+    deselectAnswer(); clearWarning();
+    if (answerBoxes.every(b => b.disabled)) say('Hidden word completed: ' + ANSWER + '.');
+    else say('Correct letter placed: ' + tile.letter + '.');
+    checkCompletion();
+  }
+  let completionSent = false;
+  function checkCompletion() {
+    if (!completionSent && answerBoxes.every(b => b.disabled) && tiles.filter(t => !t.removed).length === ANSWER.length) {
+      completionSent = true;
+      if (window.parent !== window) window.parent.postMessage({type: 'north-pole-day-13-complete'}, '*');
+    }
+  }
+  function erase(tile) {
+    tile.removed = true;
+    const x = X[tile.col], y = Y[tile.row];
+    const width = X[tile.col + 1] - x;
+    const height = Y[tile.row + 1] - y;
+    ctx.drawImage(blank, x, y, width, height, x, y, width, height);
+    tile.element.classList.add('cleared');
+    tile.element.disabled = true;
+    tile.element.tabIndex = -1;
+    tile.element.setAttribute('aria-hidden', 'true');
+  }
+  function clickTile(tile) {
+    if (!blankLoaded || tile.removed) return;
+    if (answerSelected !== null) { placeAnswer(tile); return; }
+    if (selected === tile.index) { deselect(); say('Selection cleared.'); return; }
+    if (selected === null) { selected = tile.index; tile.element.classList.add('selected'); say('Selected ' + tile.letter + '. Find another ' + tile.letter + '.'); return; }
+    const prior = tiles[selected];
+    if (prior.letter === tile.letter) {
+      deselect(); erase(prior); erase(tile); say('Matched ' + tile.letter + '. Both letters removed.'); checkCompletion(); return;
+    }
+    deselect(); selected = tile.index; tile.element.classList.add('selected'); say('Not a match. Selected ' + tile.letter + ' instead.');
+  }
+  LETTER_ROWS.forEach((letters, row) => {
+    [...letters].forEach((letter, col) => {
+      const index = row * 8 + col;
+      const element = document.createElement('button');
+      element.className = 'tile';
+      element.type = 'button';
+      element.id = `tile-${row + 1}-${col + 1}`;
+      element.setAttribute('aria-label', `Row ${row + 1}, column ${col + 1}: ${letter}`);
+      element.style.left = `${X[col] / W * 100}%`;
+      element.style.top = `${Y[row] / H * 100}%`;
+      element.style.width = `${(X[col + 1] - X[col]) / W * 100}%`;
+      element.style.height = `${(Y[row + 1] - Y[row]) / H * 100}%`;
+      const tile = { index, row, col, letter, element, removed: false };
+      tiles.push(tile); element.addEventListener('click', () => clickTile(tile)); host.appendChild(element);
+    });
+  });
+  blank.decode().then(() => { blankLoaded = true; }).catch(() => { say('The blank background artwork could not be loaded; matching is unavailable.'); });
+})();
+</script>
+</body>
+</html>
