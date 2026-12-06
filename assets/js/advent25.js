@@ -149,6 +149,7 @@ for(const btn of buttons){
    if(day===13 && day<=state.availableThrough){window.location.href='advent/day_13_winter_garden/day_13_winter_garden_experience.html';return;}
    if(day===14 && day<=state.availableThrough){window.location.href='advent/day_14_santas_office/day_14_santas_office_experience.html';return;}
    if(day===15 && day<=state.availableThrough){window.location.href='advent/day_15_candy_cane_confectionery/day_15_candy_cane_confectionery_experience.html';return;}
+   if(day===16 && day<=state.availableThrough){window.location.href='advent/day_16_mechanical_room/day_16_mechanical_room_experience.html';return;}
   if(day===state.today)showZoom(day,btn);
   else if(day<=state.availableThrough)openPreview(day); // Earlier days: replay, without the grand entrance.
   else refreshDoorAvailability();
