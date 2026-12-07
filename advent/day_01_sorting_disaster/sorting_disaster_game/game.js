@@ -29,15 +29,52 @@ const returnViews=[19,25,31,37,43,49,55,13];
 const giftCenters=[11.7,22.7,33.8,44.9,55.8,66.9,77.8,88.8];
 const nameCenters=[11.7,16.8,21.8,26.9,31.8,36.9,41.5,46.3];
 const destinationCenters=[57.1,61.8,66.5,71.2,75.9,80.6,85.4,90.1];
-// A visit is a fresh adventure. Progress is kept only while this game page is open:
-// returning from the Advent doors or reopening index.html starts at Gideon's entrance,
-// with no previous guesses or unlocked hints carried over from the browser.
+// A visit resumes the saved adventure, if any. Completing or explicitly restarting
+// a run never removes the separate calendar completion record.
 let assignments=Array.from({length:8},()=>({name:null,destination:null}));
 let scene=1, activeGift=null, giftTurn=0, pendingTag=null, result=null, tableScene=10;
 let unlockedHints=0, hintButtonPresses=0;
 let entranceActive=true, introTimer=null, introTimers=[], toastTimer=null, dialogReturn=null, modalAction=null, storyReady=false, listViewed=false;
-// Kept as a no-op so assignment controls never store progress across separate visits.
-function persist(){}
+// Save only game state; no artwork, account or network request is involved.
+function persist(completed=false){
+  window.NorthPoleProgress?.save(1,{
+    scene,activeGift,giftTurn,pendingTag,tableScene,storyReady,listViewed,
+    unlockedHints,hintButtonPresses,checked:Array.isArray(result),
+    assignments:assignments.map(a=>({...a}))
+  },{completed});
+}
+function restoreProgress(){
+  const saved=window.NorthPoleProgress?.load(1);
+  if(!saved||!Array.isArray(saved.assignments)||saved.assignments.length!==8)return false;
+  const integer=(v,min,max)=>Number.isInteger(v)&&v>=min&&v<=max;
+  const validTag=v=>v===null||integer(v,0,7);
+  if(!saved.assignments.every(a=>a&&validTag(a.name)&&validTag(a.destination)))return false;
+  for(const kind of ['name','destination']){
+    const tags=saved.assignments.map(a=>a[kind]).filter(v=>v!==null);
+    if(new Set(tags).size!==tags.length)return false;
+  }
+  const n=saved.scene;
+  if(!integer(n,1,62))return false;
+  const tableViews=[10,13,...returnViews];
+  if(!tableViews.includes(saved.tableScene))return false;
+  const gift=saved.activeGift;
+  if(gift!==null&&(!integer(gift,0,7)||!integer(saved.giftTurn,0,4)||giftViews[gift][saved.giftTurn]!==n))return false;
+  if(gift===null&&giftViews.some(views=>views.includes(n)))return false;
+  const ready=saved.storyReady===true, viewed=saved.listViewed===true;
+  if((n>=10&&!ready)||(viewed&&!ready)||((gift!==null||n>=61)&&!viewed))return false;
+  assignments=saved.assignments.map(a=>({...a}));
+  storyReady=ready;listViewed=viewed;tableScene=saved.tableScene;
+  activeGift=gift;giftTurn=integer(saved.giftTurn,0,4)?saved.giftTurn:0;
+  unlockedHints=integer(saved.unlockedHints,0,4)?saved.unlockedHints:0;
+  hintButtonPresses=integer(saved.hintButtonPresses,0,Number.MAX_SAFE_INTEGER)?Math.max(saved.hintButtonPresses,unlockedHints):unlockedHints;
+  pendingTag=gift===null&&saved.pendingTag&&['name','destination'].includes(saved.pendingTag.kind)&&integer(saved.pendingTag.i,0,7)?{...saved.pendingTag}:null;
+  result=saved.checked===true?assignments.map((_,i)=>giftResult(i)):null;
+  // Reject a victory scene if its actual assignments do not pass the original check.
+  if(n>=61&&!assignments.every((_,i)=>giftResult(i)==='correct')){
+    activeGift=null;pendingTag=null;result=null;hideEntrance();goto(13);return true;
+  }
+  hideEntrance();goto(n===1?2:n);return true;
+}
 function sortingUnlocked(){return storyReady&&listViewed}
 function askToViewList(){note('First, take a closer look at Pip’s Christmas Order List above the presents.',4600)}
 function imagePath(n){if(n>=10&&n<=60)return 'assets/sorting-approved-'+String(n-9).padStart(2,'0')+'.webp';return 'assets/scene-'+String(n).padStart(2,'0')+'.webp'}
@@ -58,7 +95,7 @@ function goto(n){
   image.onerror=()=>note('This illustration could not load. Keep the assets folder next to index.html.',7000);
   image.src=imagePath(n);
   image.alt=sceneLabel(n);
-  render();preload(n+1);
+  render();persist();preload(n+1);
 }
 function sceneLabel(n){if(n<=4)return 'Gideon welcomes you to the Elf Chambers';if(n===5)return 'The Enchanted Map of the North Pole';if(n<=9)return 'Pip and Gideon in the Toymaker’s Workshop';if(n===62)return 'Pip thanks you for saving Christmas';if(n===61)return 'All eight correctly sorted Christmas presents';if(activeGift!==null)return `Present number ${activeGift+1}, ${['front','right side','back','left side','bottom'][giftTurn]}`;return 'The eight presents and their name and address tags in the Elf Chambers';}
 function spot(x,y,w,h,label,onClick,kind=''){
@@ -133,7 +170,7 @@ function openGift(i){
 function turnGift(direction){if(activeGift===null)return;giftTurn=(giftTurn+direction+5)%5;goto(giftViews[activeGift][giftTurn]);}
 function closeGift(){if(activeGift===null)return;tableScene=returnViews[activeGift];toTable(tableScene)}
 function normalize(n){return n==='Sophia'?'Sofia':n}
-function clearAssignments(){assignments=Array.from({length:8},()=>({name:null,destination:null}));persist()}
+function clearAssignments(){assignments=Array.from({length:8},()=>({name:null,destination:null}))}
 function assign(kind,tagIndex,giftIndex){
  if(!sortingUnlocked()){askToViewList();return}
  const existing=assignments[giftIndex][kind];
@@ -152,7 +189,7 @@ function clickTag(kind,i){
    pendingTag={kind,i};
    note('Now click the present for '+(kind==='name'?children[i]:destinations[i])+'.',4400);
  }
- render();
+ persist();render();
 }
 function clickGift(i){
  if(!sortingUnlocked()){askToViewList();return}
@@ -167,8 +204,8 @@ function checkAnswers(){
  const wrong=states.filter(x=>x==='wrong').length;
  const incomplete=8-correct-wrong;
  result=states;
- if(correct===8){goto(62);return;}
- render();
+ if(correct===8){activeGift=null;giftTurn=0;pendingTag=null;goto(62);persist(true);return;}
+ persist();render();
  const message=`${correct} correctly sorted · ${wrong} mismatched · ${incomplete} still unfinished.\n\nGreen marks are correct. Red marks need another look, and gold marks still need a name or an address.`;
   openDialog('Gideon’s delivery check',message,'Return to Sorting',null,'delivery');
   // Only the numbers are dynamic; surrounding illustrated panel and button are locked.
@@ -181,6 +218,7 @@ function checkAnswers(){
 function clearGuesses(){
  closeDialog();clearAssignments();activeGift=null;giftTurn=0;pendingTag=null;result=null;
  if(scene!==10&&scene!==13){toTable(13)}else render();
+ persist();
  note('All guesses have been cleared. Your adventure and unlocked hints are safe.',3500);
 }
 function confirmClearGuesses(){
@@ -189,8 +227,7 @@ function confirmClearGuesses(){
  const alt=document.getElementById('dialogCancel');alt.hidden=false;
  alt.textContent='Keep my guesses';
 }
-// Hints are unlocked in order during THIS visit only. No persisted counters.
-// Closing, reopening or returning from the Advent calendar starts at Hint 1 again.
+// Hints are unlocked in their original order and remembered with the current run.
 const hintMenu=document.getElementById('hintMenu');
 const hintArtwork=document.getElementById('hintArtwork');
 const hintImage=document.getElementById('hintImage');
@@ -223,6 +260,7 @@ function showHint(){
   if(!hintMenu.hidden||!hintArtwork.hidden)return;
   hintButtonPresses=Math.max(hintButtonPresses,unlockedHints)+1;
   unlockedHints=Math.max(unlockedHints,Math.min(4,hintButtonPresses));
+  persist();
   if(hintButtonPresses<=4){
     // New hints 2, 3, 4 return to book scenes 58, 59, 60 respectively.
     openHint(hintButtonPresses, hintButtonPresses===1?0:hintButtonPresses-1);
@@ -369,7 +407,7 @@ function render(){
  if(scene===8){allClick('Continue, then return to the Elf Chambers',()=>goto(9));return}
  if(scene===9){
    // The dialogue itself is not a button; return only via Gideon's illuminated compass.
-   spot(11.55,34.45,3.45,5.0,'Gideon’s glowing medallion: return to the Elf Chambers',()=>{storyReady=true;toTable(10,{reset:true})},'orb-medallion');return;
+   spot(11.55,34.45,3.45,5.0,'Gideon’s glowing medallion: return to the Elf Chambers',()=>{const first=!storyReady;storyReady=true;toTable(first?10:tableScene,{reset:first})},'orb-medallion');return;
  }
  if(scene===11){allClick('Enlarge the damaged Christmas Order List',()=>goto(12));return}
  if(scene===12){allClick('Close order list and return to sorting',()=>toTable(13));return}
@@ -384,7 +422,7 @@ function render(){
 function showIllustratedThankYou(){
   // The supplied sorting-approved-57.webp is empty. Keep Pip's supplied celebration
   // illustration visible and use an illustrated-style, accessible completion dialog.
-  openDialog('A Christmas thank-you', 'You did it! Every present is ready for delivery, and Pip can finally relax.\n\nThank you for helping save Christmas!', 'Leave the game', leaveGame, 'final');
+  openDialog('A Christmas thank-you', 'You did it! Every present is ready for delivery, and Pip can finally relax.\n\nThank you for helping save Christmas!', 'Leave the game', ()=>{if(scene===62&&assignments.every((_,i)=>giftResult(i)==='correct')){persist(true);window.NorthPoleProgress?.clearRun(1);}leaveGame();}, 'final');
 }
 function leaveGame(){
   // The Advent calendar can supply ?return=<encoded main calendar URL> when launching this game.
@@ -406,6 +444,7 @@ function restart(){
  assignments=Array.from({length:8},()=>({name:null,destination:null}));
  activeGift=null;giftTurn=0;pendingTag=null;result=null;tableScene=10;
  storyReady=false;listViewed=false;unlockedHints=0;hintButtonPresses=0;
+ window.NorthPoleProgress?.clearRun(1);
  playEntrance();
 }
 document.addEventListener('keydown',e=>{
@@ -420,4 +459,11 @@ document.addEventListener('keydown',e=>{
  if(e.key==='F1'&&scene>=10&&scene<=61){e.preventDefault();showHint()}
 });
 window.__northPole={getState:()=>({scene,activeGift,giftTurn,storyReady,listViewed,unlockedHints,hintButtonPresses,assignments:assignments.map(a=>({...a})),intro:entranceActive}),goTo:goto,openGift,turnGift,closeGift,assign,checkAnswers,restart,toTable,entranceSkip};
-if(document.body.dataset.entrancePrepared==='true'){entranceSkip();}else{preload(2);preload(3);playEntrance();}
+if(!restoreProgress()){
+ // Enter through the actual game page to check its own saved state before Gideon's animation.
+ // This also avoids relying on storage being shared between separate local file URLs.
+ if(new URLSearchParams(window.location.search).get('resume')==='1'){
+  hideEntrance(); // prevents the existing inline entranceSkip call from creating a new save
+  window.location.replace('index.html');
+ }else if(document.body.dataset.entrancePrepared==='true'){entranceSkip();}else{preload(2);preload(3);playEntrance();}
+}

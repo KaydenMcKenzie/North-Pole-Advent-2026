@@ -40,12 +40,37 @@ body {font-family:Georgia,"Times New Roman",serif;color:#411f13}
   </div>
 </main>
 <div id="status" class="screen-reader-only" aria-live="polite"></div>
+<script src="../shared/north-pole-progress.js"></script>
 <script>
 "use strict";
 const WORDS=[{"number":1,"answer":"Snowflake","hint":"A tiny winter visitor with an intricate design all its own.","x":267,"y":469,"hintX":538,"hintY":457,"col":0},{"number":2,"answer":"Frosty","hint":"This cheerful fellow has a rather unfortunate relationship with warm weather.","x":267,"y":534,"hintX":538,"hintY":522,"col":0},{"number":3,"answer":"Rudolph","hint":"A certain foggy evening made him famous.","x":267,"y":598,"hintX":538,"hintY":586,"col":0},{"number":4,"answer":"Special Delivery","hint":"Some parcels are simply too important to travel with the ordinary pile.","x":267,"y":661,"hintX":538,"hintY":651,"col":0},{"number":5,"answer":"Sleigh","hint":"Who needs wheels when the snow provides a perfectly good road?","x":267,"y":724,"hintX":538,"hintY":713,"col":0},{"number":6,"answer":"Tinsel","hint":"A little sparkle goes a long way, though cleaning it up is another matter.","x":267,"y":786,"hintX":538,"hintY":775,"col":0},{"number":7,"answer":"Letter","hint":"Before instant messages, people relied on these to share their news.","x":267,"y":847,"hintX":538,"hintY":835,"col":0},{"number":8,"answer":"Mistletoe","hint":"Standing beneath this at a Christmas party might lead to an unexpected surprise.","x":267,"y":904,"hintX":538,"hintY":892,"col":0},{"number":9,"answer":"Naughty & Nice","hint":"Two very different categories, and everyone hopes they've made the better one.","x":267,"y":965,"hintX":538,"hintY":952,"col":0},{"number":10,"answer":"December","hint":"The final chapter of the calendar is easily the busiest at the North Pole.","x":267,"y":1026,"hintX":538,"hintY":1012,"col":0},{"number":11,"answer":"Parchment","hint":"Old-fashioned writing material used for important documents.","x":670,"y":469,"hintX":936,"hintY":457,"col":1},{"number":12,"answer":"Carol","hint":"A familiar melody drifting through the snowy streets might be one of these.","x":670,"y":534,"hintX":936,"hintY":522,"col":1},{"number":13,"answer":"North Pole","hint":"Probably the only place where a mailing address doesn't need a street number.","x":670,"y":598,"hintX":936,"hintY":586,"col":1},{"number":14,"answer":"Reindeer","hint":"The animals that pull Santa’s sleigh.","x":670,"y":661,"hintX":936,"hintY":651,"col":1},{"number":15,"answer":"Workshop","hint":"The sound of hammering and frantic last-minute preparations is perfectly normal here.","x":670,"y":724,"hintX":936,"hintY":713,"col":1},{"number":16,"answer":"Postmark","hint":"A small circular clue that reveals where a journey began.","x":670,"y":786,"hintX":936,"hintY":775,"col":1},{"number":17,"answer":"Return Address","hint":"An important little detail that hopefully nobody will need to use.","x":670,"y":847,"hintX":936,"hintY":835,"col":1},{"number":18,"answer":"Mailbag","hint":"Percy wouldn't get very far on his rounds if he had to carry everything in his pockets.","x":670,"y":904,"hintX":936,"hintY":892,"col":1},{"number":19,"answer":"Postage Stamp","hint":"Something so small can send a message halfway around the world.","x":670,"y":965,"hintX":936,"hintY":952,"col":1},{"number":20,"answer":"Christmas Card","hint":"A little piece of holiday cheer that often travels hundreds of miles to make someone smile.","x":670,"y":1026,"hintX":936,"hintY":1012,"col":1}];
 const BASE_W=1199,BASE_H=1312;
 const stage=document.getElementById("stage"), fields=document.getElementById("live-fields"),pop=document.getElementById("hint-popover"),status=document.getElementById("status");
 const inputs=[];let openedHint=null;
+// Save the current run independently of the permanent completion flag.
+let finished=false;
+function saveProgress(){
+  window.NorthPoleProgress?.save(2,{
+    answers:inputs.map(input=>input.value),
+    checked:inputs.map(input=>input.classList.contains('correct')||input.classList.contains('incorrect')),
+    finished
+  },{completed:finished});
+}
+function restoreProgress(){
+  const saved=window.NorthPoleProgress?.load(2);
+  if(!saved||!Array.isArray(saved.answers)||saved.answers.length!==WORDS.length)return;
+  for(let i=0;i<inputs.length;i++){
+    const input=inputs[i];
+    input.value=typeof saved.answers[i]==='string'?saved.answers[i]:'';
+    if(saved.checked?.[i]===true){
+      const ok=input.value.trim()!==''&&normalized(input.value)===normalized(WORDS[i].answer);
+      input.classList.toggle('correct',ok);input.classList.toggle('incorrect',!ok);
+      input.setAttribute('aria-invalid',String(!ok));
+    }
+  }
+  finished=saved.finished===true&&inputs.every((input,i)=>input.value.trim()!==''&&normalized(input.value)===normalized(WORDS[i].answer));
+  if(finished)status.textContent='All 20 answers are correct!';
+}
 function placement(node,x,y,w,h){node.style.left=(100*x/BASE_W)+"%";node.style.top=(100*y/BASE_H)+"%";node.style.width=(100*w/BASE_W)+"%";node.style.height=(100*h/BASE_H)+"%";}
 // Accept answers with or without spaces; preserve the literal ampersand in Naughty & Nice.
 const normalized=s=>s.toLocaleUpperCase('en').replace(/[\s'’.-]+/g,"");
@@ -56,7 +81,7 @@ for(const word of WORDS){
   input.className='input';input.type='text';input.autocomplete='off';input.spellcheck=false;input.autocapitalize='characters';
   input.setAttribute('aria-label','Answer for scrambled word '+word.number);input.dataset.word=word.number;
   placement(input,word.x,word.y,247,20);
-  input.addEventListener('input',()=>{input.classList.remove('correct','incorrect');input.removeAttribute('aria-invalid');});
+  input.addEventListener('input',()=>{input.classList.remove('correct','incorrect');input.removeAttribute('aria-invalid');finished=false;saveProgress();});
   input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();const next=inputs[word.number];if(next)next.focus();else document.getElementById('check').focus();}});
   fields.appendChild(input);inputs.push(input);
   const hint=document.createElement('button');hint.type='button';hint.className='hotspot hint-button';hint.setAttribute('aria-label','Hint for word '+word.number);hint.setAttribute('aria-controls','hint-popover');hint.setAttribute('aria-expanded','false');
@@ -69,11 +94,13 @@ check.addEventListener('click',()=>{closeHint();let correct=0;for(let i=0;i<WORD
   const ok=inputs[i].value.trim()!=='' && normalized(inputs[i].value)===normalized(WORDS[i].answer);
   inputs[i].classList.toggle('correct',ok);inputs[i].classList.toggle('incorrect',!ok);
   inputs[i].setAttribute('aria-invalid',String(!ok));if(ok)correct++;
-}status.textContent=correct===20?'All 20 answers are correct!':correct+' of 20 answers correct. Green answers are correct; red answers need another try.';
+}finished=correct===20;saveProgress();status.textContent=correct===20?'All 20 answers are correct!':correct+' of 20 answers correct. Green answers are correct; red answers need another try.';
 });
-reset.addEventListener('click',()=>{closeHint();for(const input of inputs){input.value='';input.classList.remove('correct','incorrect');input.removeAttribute('aria-invalid');}status.textContent='All 20 answers have been cleared.';});
+reset.addEventListener('click',()=>{closeHint();for(const input of inputs){input.value='';input.classList.remove('correct','incorrect');input.removeAttribute('aria-invalid');}finished=false;saveProgress();status.textContent='All 20 answers have been cleared.';});
 document.addEventListener('click',ev=>{if(!ev.target.closest('.hint-button') && ev.target!==pop)closeHint();});
 document.addEventListener('keydown',ev=>{if(ev.key==='Escape')closeHint();});
+restoreProgress();
+saveProgress();
 </script>
 <script>document.getElementById('check').addEventListener('click',()=>{if(document.getElementById('status').textContent==='All 20 answers are correct!')parent.postMessage({type:'north-pole-day-2-complete'},'*')});</script></body>
 </html>

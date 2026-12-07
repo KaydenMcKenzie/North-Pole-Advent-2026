@@ -18,8 +18,25 @@
     const finish = document.getElementById('finish');
     const NS = 'http://www.w3.org/2000/svg';
 
+
+    // Day 6: preserve the original 22 discovery IDs and draw using markSpot.
+    const progress = window.NorthPoleProgress;
+    const params = new URLSearchParams(window.location.search);
+    const bridged = window.parent !== window && window.location.protocol === 'file:' && params.get('bridge') === '1';
+    let restoring = true;
+    function readProgress() {
+      if (bridged) { try { return JSON.parse(params.get('state')); } catch (_) { return null; } }
+      return progress?.load(6) ?? null;
+    }
+    function saveProgress() {
+      if (restoring) return;
+      const snapshot = {found:[...found], finished:found.size === spots.length};
+      if (bridged) window.parent.postMessage({type:'north-pole-day-6-progress',state:snapshot}, '*');
+      else progress?.save(6,snapshot,{completed:snapshot.finished});
+    }
+
     function markSpot(index) {
-      if (found.has(index)) return;
+      if (!Number.isInteger(index) || index < 0 || index >= spots.length || found.has(index)) return;
       found.add(index);
       const [cx, cy, rx, ry] = spots[index];
       for (const scene of scenes) {
@@ -32,10 +49,11 @@
         marks.appendChild(ellipse);
       }
       score.textContent = `${found.size} of ${spots.length} differences found`;
+      saveProgress();
       if (found.size === spots.length) {
         finish.classList.add('visible');
         finish.textContent = `🎄 You found all ${spots.length} differences! Merry Christmas!`;
-        if (window.parent !== window) window.parent.postMessage({type:'north-pole-day-6-complete'}, '*');
+        if (!restoring && window.parent !== window) window.parent.postMessage({type:'north-pole-day-6-complete'}, '*');
       }
     }
 
@@ -59,6 +77,10 @@
         if (index !== -1) markSpot(index);
       });
     }
+    const saved = readProgress();
+    if (Array.isArray(saved?.found)) for (const index of saved.found) markSpot(index);
+    restoring = false;
+    saveProgress();
     // Exposed for automated local click-target validation only.
     window.__fitnessPuzzle = { spots, found, markSpot, locateSpot };
   
