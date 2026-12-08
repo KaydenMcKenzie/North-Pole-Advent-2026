@@ -4,6 +4,19 @@ const N=20,board=document.getElementById('board'),highlights=document.getElement
 const found=new Set(),foundOrder=[],cells=[];
 let start=null,current=[],pointerId=null,hintTimer=null,hintCell=null;
 const svgNS='http://www.w3.org/2000/svg';
+// Day 8: keep discovery order so the original alternating red/green markings restore exactly.
+const savedProgress=window.NorthPoleProgress;
+const params=new URLSearchParams(window.location.search);
+const bridged=window.parent!==window&&window.location.protocol==='file:'&&params.get('bridge')==='1';
+function readProgress(){
+ if(bridged){try{return JSON.parse(params.get('state'));}catch(_){return null;}}
+ return savedProgress?.load(8)??null;
+}
+function saveProgress(){
+ const snapshot={foundOrder:[...foundOrder],finished:found.size===DATA.words.length};
+ if(bridged)window.parent.postMessage({type:'north-pole-day-8-progress',state:snapshot},'*');
+ else savedProgress?.save(8,snapshot,{completed:snapshot.finished});
+}
 function build(){
  DATA.grid.join('').split('').forEach((letter,index)=>{
   const cell=document.createElement('button');cell.type='button';cell.className='cell';cell.textContent=letter;cell.dataset.index=index;cell.tabIndex=-1;
@@ -52,6 +65,7 @@ function update(){
  progress.textContent=`${found.size} of ${DATA.words.length} found`;
  document.getElementById('foundWords').textContent=foundOrder.join(', ');
  renderHighlights();
+ saveProgress();
  if(found.size===DATA.words.length){message.textContent='All 25 words found! The Sleigh Hangar plans are back in order!';if(window.parent!==window)window.parent.postMessage({type:'north-pole-day-8-complete'},'*');}
 }
 board.addEventListener('pointerdown',e=>{
@@ -87,4 +101,10 @@ document.getElementById('reset').addEventListener('click',()=>{
  found.clear();foundOrder.length=0;clearDrag();clearHint();start=null;pointerId=null;
  update();message.textContent='Puzzle reset. Find all 25 words!';
 });
+const saved=readProgress();
+if(Array.isArray(saved?.foundOrder)){
+ for(const word of saved.foundOrder){
+  if(DATA.words.includes(word)&&!found.has(word)){found.add(word);foundOrder.push(word);}
+ }
+}
 build();

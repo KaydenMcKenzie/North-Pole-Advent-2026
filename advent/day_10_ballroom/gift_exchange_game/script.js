@@ -92,6 +92,47 @@ const CORRECT_INDEX = 6;
 let currentIndex = START_INDEX;
 let gameLocked = false;
 
+// Browser-local Day 10 progress; preserve the approved board and story.
+const progress = window.NorthPoleProgress;
+const params = new URLSearchParams(window.location.search);
+const bridged = window.parent !== window && window.location.protocol === 'file:' && params.get('bridge') === '1';
+function readProgress() {
+  if (bridged) { try { return JSON.parse(params.get('state')); } catch (_) { return null; } }
+  return progress?.load(10) ?? null;
+}
+function saveProgress() {
+  if (!stage.classList.contains('game-mode')) return;
+  const maxScroll = Math.max(0, storyScroll.scrollHeight - storyScroll.clientHeight);
+  const scrollFraction = maxScroll ? (storyAtBottom() ? 1 : Math.max(0, Math.min(1, storyScroll.scrollTop / maxScroll))) : 0;
+  const finished = gameLocked && currentIndex === CORRECT_INDEX;
+  const state = {currentIndex, scrollFraction, locked: gameLocked, finished};
+  if (bridged) window.parent.postMessage({type:'north-pole-day-10-progress',state}, '*');
+  else progress?.save(10, state, {completed:finished});
+}
+function restoreProgress(saved) {
+  if (!saved || !Number.isInteger(saved.currentIndex) || saved.currentIndex < 0 || saved.currentIndex >= positions.length || !Number.isFinite(saved.scrollFraction)) { resetGame(); return; }
+  currentIndex = saved.currentIndex;
+  setGiftPosition(currentIndex, false);
+  storyScroll.scrollTop = Math.max(0, storyScroll.scrollHeight - storyScroll.clientHeight) * Math.max(0, Math.min(1, saved.scrollFraction));
+  gameLocked = false;
+  updateCheckState();
+  if (saved.locked === true) {
+    gameLocked = true;
+    leftBtn.disabled = rightBtn.disabled = true;
+    checkBtn.disabled = false;
+    checkDisabledVeil.classList.add('ready');
+    resultMessage.hidden = false;
+    const won = currentIndex === CORRECT_INDEX;
+    resultMessage.textContent = won ? 'Perfect! You found the winner!' : 'Not quite. Press START OVER and try the story again.';
+    giftToken.classList.toggle('winner', won);
+  }
+  saveProgress();
+  if (gameLocked && currentIndex === CORRECT_INDEX && window.parent !== window) {
+    // Let the parent finish loading its iframe before notifying completion.
+    window.setTimeout(() => window.parent.postMessage({type:'north-pole-day-10-complete'}, '*'), 450);
+  }
+}
+
 function highlightDirections(text) {
   return text
     .replace(/\bLEFT\b/g, '<strong class="left-word">LEFT</strong>')
@@ -118,6 +159,7 @@ function moveGift(delta) {
   if (gameLocked || !howToModal.hidden) return;
   currentIndex = (currentIndex + delta + positions.length) % positions.length;
   setGiftPosition(currentIndex, true);
+  saveProgress();
 }
 
 function storyAtBottom() {
@@ -147,6 +189,7 @@ function resetGame() {
   giftToken.classList.remove('winner');
   clearResult();
   setGiftPosition(START_INDEX, false);
+  saveProgress();
 }
 
 function checkWinner() {
@@ -158,9 +201,11 @@ function checkWinner() {
   if (currentIndex === CORRECT_INDEX) {
     resultMessage.textContent = 'Perfect! You found the winner!';
     giftToken.classList.add('winner');
+    saveProgress();
     if (window.parent !== window) window.parent.postMessage({type:'north-pole-day-10-complete'}, '*');
   } else {
     resultMessage.textContent = 'Not quite. Press START OVER and try the story again.';
+    saveProgress();
   }
 }
 
@@ -174,18 +219,19 @@ function closeHowTo() {
   howToBtn.focus();
 }
 
-playBtn.addEventListener('click', () => {
+function startGame(saved) {
   stage.classList.remove('intro-mode');
   stage.classList.add('game-mode');
   introScreen.classList.remove('active');
   gameScreen.classList.add('active');
-  resetGame();
-});
+  restoreProgress(saved);
+}
+playBtn.addEventListener('click', () => startGame(readProgress()));
 leftBtn.addEventListener('click', () => moveGift(1));
 rightBtn.addEventListener('click', () => moveGift(-1));
 checkBtn.addEventListener('click', checkWinner);
 resetBtn.addEventListener('click', resetGame);
-storyScroll.addEventListener('scroll', updateCheckState, { passive: true });
+storyScroll.addEventListener('scroll', () => { updateCheckState(); saveProgress(); }, { passive: true });
 howToBtn.addEventListener('click', openHowTo);
 gotItBtn.addEventListener('click', closeHowTo);
 howToModal.addEventListener('click', (event) => {
@@ -199,4 +245,5 @@ renderStory();
 setGiftPosition(START_INDEX, false);
 
 // Daily experience has already shown the approved introduction.
-if (window.parent !== window) { playBtn.click(); introScreen.inert = true; }
+const saved = readProgress();
+if (window.parent !== window || saved) { startGame(saved); introScreen.inert = true; }
