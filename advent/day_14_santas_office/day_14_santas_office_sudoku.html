@@ -3,6 +3,7 @@
 <style>
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#080604}body{display:grid;min-height:100vh;min-height:100svh;place-items:center;font-family:Georgia,'Times New Roman',serif}#board{position:relative;width:min(100vw,calc(100vh * 2048 / 1365));width:min(100vw,calc(100svh * 2048 / 1365));aspect-ratio:2048/1365;container-type:inline-size;isolation:isolate}#art{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none;pointer-events:none}button{position:absolute;appearance:none;border:0;margin:0;padding:0;background:transparent;touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer;color:#42100e}button:focus-visible{outline:2px solid #b98119;outline-offset:-2px} .cell{display:grid;place-items:center;font:700 2.78cqw Georgia,'Times New Roman',serif;line-height:1;letter-spacing:0;color:#17482e;border-radius:2px}.cell.given{cursor:default}.cell.selected{background:rgba(255,217,103,.27);box-shadow:inset 0 0 0 2px #ba8428}.cell.incorrect{color:#a4211b;background:rgba(180,34,21,.10)}.cell.hinted{color:#17482e}.control{border-radius:12%}.control:hover{background:rgba(255,235,170,.10);box-shadow:0 0 8px rgba(255,218,120,.45)}.control:active{background:rgba(255,225,150,.2)}.control.number-key{transition:background-color .25s ease,box-shadow .25s ease}.control.number-key.used-up,.control.number-key.used-up:hover,.control.number-key.used-up:active{background:rgba(255,242,216,.78);box-shadow:none}@media(prefers-reduced-motion:reduce){.control.number-key{transition:none}}#board.solved .cell:not(.given){background:rgba(43,123,61,.12);color:#17482e} .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style></head><body><main id="board" aria-label="Santa’s Office Sudoku puzzle"><img id="art" src="assets/sudoku-board.webp" alt="Santa’s Office Sudoku. Fill in the grid so each row, column and 3×3 box contains the numbers 1–9 exactly once." draggable="false"><div id="cells" role="group" aria-label="Sudoku grid"></div><div id="controls" role="group" aria-label="Sudoku controls"></div><div id="status" class="sr-only" role="status" aria-live="polite"></div></main>
+<script src="../shared/north-pole-progress.js"></script>
 <script>
 'use strict';
 const puzzle=Array.from('201750040500000010080300090160297005900000000008000002002905000040170000805430020',Number);
@@ -10,21 +11,37 @@ const solution=Array.from('23175964857986421368432159716329748592754813645861397
 const board=document.getElementById('board'), status=document.getElementById('status');
 const values=puzzle.slice(), hinted=new Set(), history=[];let selected=-1, solved=false;
 const cells=[], numberButtons=[];
+const progress=window.NorthPoleProgress;
+const params=new URLSearchParams(window.location.search);
+const bridged=window.parent!==window&&window.location.protocol==='file:'&&params.get('bridge')==='1';
+function readProgress(){if(bridged){try{return JSON.parse(params.get('state'));}catch(_){return null;}}return progress?.load(14)??null;}
+function saveProgress(){const snapshot={values:values.slice(),hinted:[...hinted],history:history.map(h=>({...h})),selected,finished:solved};if(bridged)window.parent.postMessage({type:'north-pole-day-14-progress',state:snapshot},'*');else progress?.save(14,snapshot,{completed:solved});}
+function restoreProgress(saved){
+ if(!saved||!Array.isArray(saved.values)||saved.values.length!==81||saved.values.some((v,i)=>!Number.isInteger(v)||v<0||v>9||(puzzle[i]&&v!==puzzle[i])))return;
+ const editable=i=>Number.isInteger(i)&&i>=0&&i<81&&!puzzle[i];
+ saved.values.forEach((v,i)=>values[i]=v);
+ if(Array.isArray(saved.hinted))saved.hinted.filter(i=>editable(i)&&values[i]===solution[i]).forEach(i=>hinted.add(i));
+ if(Array.isArray(saved.history))saved.history.filter(h=>h&&editable(h.i)&&Number.isInteger(h.previous)&&h.previous>=0&&h.previous<=9&&typeof h.hinted==='boolean').forEach(h=>history.push({i:h.i,previous:h.previous,hinted:h.hinted}));
+ selected=Number.isInteger(saved.selected)&&saved.selected>=-1&&saved.selected<81?saved.selected:-1;
+ solved=values.every((n,i)=>n===solution[i]);
+}
+
 // Coordinate boundaries measured against the original artwork (1488 × 992 preview); normalized to the unchanged image.
 const xs=[336,402,467,533,600,666,733,800,866,932], ys=[207,273,340,407,473,537,604,670,738,803];
 function place(el,x,y,w,h){Object.assign(el.style,{left:x/1488*100+'%',top:y/992*100+'%',width:w/1488*100+'%',height:h/992*100+'%'});}
 function announce(s){status.textContent=s;}
-function select(i){if(solved)return;selected=i;render();}
+function select(i){if(solved)return;selected=i;render();saveProgress();}
 function render(){cells.forEach((b,i)=>{const v=values[i];b.textContent=puzzle[i]?'':v||'';b.classList.toggle('selected',selected===i&&!solved);b.classList.toggle('incorrect',!puzzle[i]&&v!==0&&v!==solution[i]);b.classList.toggle('hinted',hinted.has(i));b.setAttribute('aria-label',`Row ${Math.floor(i/9)+1}, column ${i%9+1}, ${v||'empty'}${puzzle[i]?', fixed':''}`);b.setAttribute('aria-pressed',String(i===selected&&!solved));});board.classList.toggle('solved',solved);numberButtons.forEach((b,i)=>{const n=i+1, used=values.filter((v,j)=>v===n&&solution[j]===n).length===9;b.classList.toggle('used-up',used);b.setAttribute('aria-label','Enter '+n+(used?' — all nine correctly placed':''));});}
-function setValue(i,v,hint=false){if(solved||i<0||puzzle[i]||values[i]===v)return false;history.push({i,previous:values[i],hinted:hinted.has(i)});values[i]=v;if(hint)hinted.add(i);else hinted.delete(i);render();announce(v===0?'Cell cleared.':v===solution[i]?`${v} entered.`:`${v} entered; incorrect.`);if(values.every((n,j)=>n===solution[j])){solved=true;render();announce('Sudoku complete!');if(window.parent!==window)window.parent.postMessage({type:'north-pole-day-14-complete'},'*');}return true;}
+function setValue(i,v,hint=false){if(solved||i<0||puzzle[i]||values[i]===v)return false;history.push({i,previous:values[i],hinted:hinted.has(i)});values[i]=v;if(hint)hinted.add(i);else hinted.delete(i);render();announce(v===0?'Cell cleared.':v===solution[i]?`${v} entered.`:`${v} entered; incorrect.`);if(values.every((n,j)=>n===solution[j])){solved=true;render();announce('Sudoku complete!');saveProgress();if(window.parent!==window)window.parent.postMessage({type:'north-pole-day-14-complete'},'*');}else saveProgress();return true;}
 function enter(n){setValue(selected,n);}
 function clear(){setValue(selected,0);}
-function undo(){if(solved||!history.length)return;const h=history.pop();values[h.i]=h.previous;if(h.hinted)hinted.add(h.i);else hinted.delete(h.i);selected=h.i;render();announce('Last move undone.');}
+function undo(){if(solved||!history.length)return;const h=history.pop();values[h.i]=h.previous;if(h.hinted)hinted.add(h.i);else hinted.delete(h.i);selected=h.i;render();announce('Last move undone.');saveProgress();}
 function hint(){if(solved)return;let i=selected;if(i<0||puzzle[i]||values[i]===solution[i])i=values.findIndex((v,j)=>v!==solution[j]);if(i<0)return;select(i);setValue(i,solution[i],true);}
 for(let i=0;i<81;i++){const b=document.createElement('button'),r=Math.floor(i/9),c=i%9;b.type='button';b.className='cell'+(puzzle[i]?' given':'');place(b,xs[c]+2,ys[r]+2,xs[c+1]-xs[c]-4,ys[r+1]-ys[r]-4);b.addEventListener('click',()=>select(i));document.getElementById('cells').append(b);cells.push(b);}
 function control(label,x,y,w,h,fn){const b=document.createElement('button');b.type='button';b.className='control';b.setAttribute('aria-label',label);place(b,x,y,w,h);b.addEventListener('click',fn);document.getElementById('controls').append(b);return b;}
 [390,478,566,654,743,831,920,1009,1097].forEach((x,i)=>{const b=control('Enter '+(i+1),x-40,838,80,84,()=>enter(i+1));b.classList.add('number-key');numberButtons.push(b);});
 control('Hint',982,514,268,87,hint);control('Clear selected cell',982,624,268,87,clear);control('Undo',982,730,268,81,undo);
 document.addEventListener('keydown',e=>{if(e.altKey||e.ctrlKey||e.metaKey||solved)return;if(/^[1-9]$/.test(e.key)){e.preventDefault();enter(Number(e.key));}else if(e.key==='Backspace'||e.key==='Delete'||e.key==='0'){e.preventDefault();clear();}else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();let i=selected<0?0:selected,r=Math.floor(i/9),c=i%9;if(e.key==='ArrowLeft')c=Math.max(0,c-1);if(e.key==='ArrowRight')c=Math.min(8,c+1);if(e.key==='ArrowUp')r=Math.max(0,r-1);if(e.key==='ArrowDown')r=Math.min(8,r+1);select(r*9+c);cells[selected].focus({preventScroll:true});}});
+restoreProgress(readProgress());
 render();
 </script></body></html>

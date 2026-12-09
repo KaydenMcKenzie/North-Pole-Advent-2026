@@ -39,6 +39,7 @@
   <div id="answer-boxes" role="group" aria-label="Eight hidden-word answer boxes"></div>
 </main>
 <p class="sr-only" id="announcer" role="status" aria-live="polite"></p>
+<script src="../shared/north-pole-progress.js"></script>
 <script>
 (() => {
   'use strict';
@@ -74,6 +75,41 @@
   const answerBoxes = [];
   let answerSelected = null;
   let warningTimeout = null;
+  const progress = window.NorthPoleProgress;
+  const params = new URLSearchParams(window.location.search);
+  const bridged = window.parent !== window && window.location.protocol === 'file:' && params.get('bridge') === '1';
+  function readProgress() {
+    if (bridged) { try { return JSON.parse(params.get('state')); } catch (_) { return null; } }
+    return progress?.load(13) ?? null;
+  }
+  function saveProgress() {
+    if (!blankLoaded) return;
+    const snapshot = { removed: tiles.filter(t => t.removed).map(t => t.index), filled: answerBoxes.map(b => b.disabled), selected, answerSelected, finished: completionSent };
+    if (bridged) window.parent.postMessage({type:'north-pole-day-13-progress',state:snapshot}, '*');
+    else progress?.save(13, snapshot, {completed:completionSent});
+  }
+  function restoreProgress(saved) {
+    if (!saved || !Array.isArray(saved.removed) || !Array.isArray(saved.filled) || saved.filled.length !== ANSWER.length || saved.filled.some(v => typeof v !== 'boolean')) return;
+    const removed = new Set(saved.removed);
+    if (removed.size !== saved.removed.length || saved.removed.some(i => !Number.isInteger(i) || !tiles[i])) return;
+    const counts = new Map();
+    for (const i of removed) counts.set(tiles[i].letter, (counts.get(tiles[i].letter) || 0) + 1);
+    if ([...counts.values()].some(n => n % 2 !== 0)) return;
+    if (saved.filled.some((v,i) => v && tiles.filter(t => t.letter === ANSWER[i] && !removed.has(t.index)).length !== 1)) return;
+    removed.forEach(i => erase(tiles[i]));
+    saved.filled.forEach((v,i) => {
+      if (!v) return;
+      const slot = answerBoxes[i];
+      slot.textContent = ANSWER[i]; slot.disabled = true;
+      slot.setAttribute('aria-label', `Answer position ${i + 1}: ${ANSWER[i]}`);
+    });
+    if (Number.isInteger(saved.answerSelected) && answerBoxes[saved.answerSelected] && !answerBoxes[saved.answerSelected].disabled) {
+      answerSelected = saved.answerSelected; answerBoxes[answerSelected].classList.add('selected');
+    } else if (Number.isInteger(saved.selected) && tiles[saved.selected] && !tiles[saved.selected].removed) {
+      selected = saved.selected; tiles[selected].element.classList.add('selected');
+    }
+    completionSent = answerBoxes.every(b => b.disabled) && tiles.filter(t => !t.removed).length === ANSWER.length;
+  }
   function say(message) { announce.textContent = message; }
   function clearWarning() { if (warningTimeout !== null) clearTimeout(warningTimeout); warningTimeout = null; warning.classList.remove('visible'); warning.textContent=''; }
   function showWarning(message) { clearWarning(); warning.textContent = message; warning.classList.add('visible'); say(message); warningTimeout = setTimeout(clearWarning, 2500); }
@@ -92,7 +128,7 @@
     element.style.width = `${55 / W * 100}%`;
     element.style.height = `${71 / H * 100}%`;
     element.setAttribute('aria-label', `Answer position ${index + 1}, empty`);
-    element.addEventListener('click', () => selectAnswer(index));
+    element.addEventListener('click', () => { if (!blankLoaded) return; selectAnswer(index); saveProgress(); });
     answerBoxes.push(element); answers.appendChild(element);
   });
   function remainingCopies(letter) { return tiles.filter(t => !t.removed && t.letter === letter).length; }
@@ -113,6 +149,7 @@
   function checkCompletion() {
     if (!completionSent && answerBoxes.every(b => b.disabled) && tiles.filter(t => !t.removed).length === ANSWER.length) {
       completionSent = true;
+      saveProgress();
       if (window.parent !== window) window.parent.postMessage({type: 'north-pole-day-13-complete'}, '*');
     }
   }
@@ -151,10 +188,10 @@
       element.style.width = `${(X[col + 1] - X[col]) / W * 100}%`;
       element.style.height = `${(Y[row + 1] - Y[row]) / H * 100}%`;
       const tile = { index, row, col, letter, element, removed: false };
-      tiles.push(tile); element.addEventListener('click', () => clickTile(tile)); host.appendChild(element);
+      tiles.push(tile); element.addEventListener('click', () => { clickTile(tile); saveProgress(); }); host.appendChild(element);
     });
   });
-  blank.decode().then(() => { blankLoaded = true; }).catch(() => { say('The blank background artwork could not be loaded; matching is unavailable.'); });
+  blank.decode().then(() => { restoreProgress(readProgress()); blankLoaded = true; saveProgress(); }).catch(() => { say('The blank background artwork could not be loaded; matching is unavailable.'); });
 })();
 </script>
 </body>
