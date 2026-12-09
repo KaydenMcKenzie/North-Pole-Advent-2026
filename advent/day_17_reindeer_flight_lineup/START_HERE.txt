@@ -1,0 +1,3 @@
+DAY 17 — REINDEER FLIGHT LINE-UP
+
+Copy the advent and assets folders into the existing North-Pole-Advent-2026 project. Use LOCAL_TEST_ONLY.html to test Door 17. The entrance uses the existing advent/shared/advent_daily_experience.css and .js; do not replace those shared files. The existing index.html remains the approved standalone game and retains its local progress key.
