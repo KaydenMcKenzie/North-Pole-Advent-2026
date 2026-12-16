@@ -1,0 +1,102 @@
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;background:#080604;overflow:hidden;font-family:Georgia,'Times New Roman',serif}
+button{font:inherit}
+[hidden]{display:none!important}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+#app{width:100%;height:100%;display:grid;place-items:center}
+
+/* Intro scenes follow the established daily-experience presentation. */
+.intro{position:fixed;inset:0;display:grid;place-items:center;background:#080604}
+.intro-art{position:relative;width:min(90vw,calc(90svh * var(--ratio,2.2235434)));aspect-ratio:var(--ratio,2.2235434);container-type:inline-size}
+.intro-step-2 .intro-art{--ratio:1.7768331562}
+.intro-art img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;pointer-events:none;-webkit-user-drag:none}
+.illustrated-button{appearance:none;border:0;background:transparent url('assets/button-green.webp') center/100% 100% no-repeat;color:#fff2c4;text-shadow:0 1px 2px #241200,0 0 2px #241200;font-weight:bold;display:grid;place-items:center;cursor:pointer;padding:0 12px .12em;line-height:1}
+.illustrated-button:hover{filter:drop-shadow(0 0 6px #ffe8ae)}
+.illustrated-button:focus-visible,.art-hotspot:focus-visible{outline:2px solid #ffe8ae;outline-offset:2px}
+.intro-play{position:absolute;left:70.6%;top:89.6%;transform:translate(-50%,-50%);width:15.5%;aspect-ratio:8/3;font-size:1.5cqw;z-index:2}
+@media(prefers-reduced-motion:no-preference){.intro-step-1 #sceneImage,.intro-step-2 #sceneImage{animation:sceneFade .65s ease both}@keyframes sceneFade{from{opacity:.45}to{opacity:1}}}
+
+/* Main game uses only approved full-board artwork. */
+#game{width:100%;height:100%;display:grid;place-items:center;background:#080604}
+.stage{position:relative;width:min(100vw,calc(100svh * 1672 / 941));aspect-ratio:1672/941;container-type:inline-size;overflow:hidden}
+.stage-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;pointer-events:none;-webkit-user-drag:none}
+.assembly,.reference,.counter,.tray,.art-hotspot,.how-button{position:absolute}
+.assembly{overflow:auto;overscroll-behavior:contain;scrollbar-color:#c79a42 #6b351f;z-index:2}
+#zoomArea{position:relative;display:flex;align-items:center;justify-content:center;min-width:100%;min-height:100%}
+#puzzleBoard{display:block;width:100%;height:auto;aspect-ratio:3/2;background:#edcf92;touch-action:manipulation}
+.reference{appearance:none;border:0;background:transparent;padding:0;margin:0;display:grid;place-items:center;z-index:2;cursor:pointer}
+.reference img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.counter{z-index:3;display:grid;place-items:center;color:#8b161b;font-weight:700;text-align:center;line-height:1;pointer-events:none}
+.tray{z-index:2;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-content:start;gap:.45cqw;padding:.35cqw;scrollbar-color:#d9aa54 #6a0d1d}
+.piece{appearance:none;border:1px solid transparent;background:transparent;padding:0;display:grid;place-items:center;aspect-ratio:1.12;min-width:0;touch-action:none;cursor:pointer}
+.piece svg{display:block;width:100%;height:100%;pointer-events:none;filter:drop-shadow(0 2px 2px #15060a)}
+.piece.selected{border-color:#ffdf7c;border-radius:6px;background:#ffe29822;box-shadow:0 0 9px #f0bc50}
+.art-hotspot{appearance:none;border:0;background:transparent;padding:0;margin:0;cursor:pointer;z-index:4;border-radius:999px;touch-action:manipulation}
+.art-hotspot:hover{box-shadow:0 0 12px 3px rgba(255,232,174,.42)}
+.how-button{left:1.3%;top:2.0%;width:13.2%;aspect-ratio:8/3;font-size:1.05cqw;background-image:url('assets/button-brown.webp');z-index:5}
+
+/* Standard board alignment against 1672 × 941 artwork. */
+#game:not(.focus) .assembly{left:19.7%;top:33.6%;width:39.5%;height:46.8%}
+#game:not(.focus) .reference{left:64.0%;top:11.1%;width:17.8%;height:20.4%}
+#game:not(.focus) .round-counter{left:84.8%;top:11.2%;width:10.7%;height:5.3%;font-size:2.05cqw}
+#game:not(.focus) .count-counter{left:84.4%;top:25.8%;width:11.2%;height:5.2%;font-size:2.0cqw}
+#game:not(.focus) .tray{left:62.7%;top:38.2%;width:31.8%;height:40.8%}
+#game:not(.focus) .focus-hotspot{left:28.0%;top:85.2%;width:20.7%;height:8.7%}
+#game:not(.focus) .clear-hotspot{left:51.4%;top:85.3%;width:14.5%;height:8.5%}
+#game:not(.focus) .next-hotspot{left:67.0%;top:85.1%;width:21.5%;height:8.8%}
+#game:not(.focus) .zoom-out-hotspot,#game:not(.focus) .zoom-in-hotspot,#game:not(.focus) .exit-focus-hotspot{display:none}
+
+/* Focus mode swaps to the approved full-board Focus base. */
+#game.focus .how-button,#game.focus .focus-hotspot{display:none}
+#game.focus .assembly{left:9.0%;top:22.0%;width:50.2%;height:59.2%}
+#game.focus .reference{left:67.8%;top:24.5%;width:24.7%;height:20.8%}
+#game.focus .round-counter{left:7.1%;top:10.6%;width:11.2%;height:5.2%;font-size:2.15cqw}
+#game.focus .count-counter{left:80.0%;top:10.6%;width:13.8%;height:5.2%;font-size:2.1cqw}
+#game.focus .tray{left:65.6%;top:49.6%;width:28.4%;height:32.7%;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75cqw;padding:.55cqw}
+#game.focus .zoom-out-hotspot{left:9.3%;top:85.6%;width:9.2%;height:7.5%}
+#game.focus .zoom-in-hotspot{left:19.1%;top:85.6%;width:9.3%;height:7.5%}
+#game.focus .exit-focus-hotspot{left:31.0%;top:85.2%;width:23.5%;height:8.0%}
+#game.focus .clear-hotspot{left:57.1%;top:85.2%;width:13.1%;height:8.0%}
+#game.focus .next-hotspot{left:72.3%;top:85.0%;width:21.4%;height:8.4%}
+
+#dragGhost{position:fixed;z-index:100;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 4px 4px #16030a)}
+#dragGhost svg{display:block;width:100%;height:100%}
+
+/* Artwork dialogs */
+dialog{border:0;padding:0;background:transparent;max-width:none;max-height:none;color:#fff}
+dialog::backdrop{background:rgba(9,3,5,.86)}
+.dialog-art{position:relative;width:min(90vw,calc(88svh * 1602 / 981));aspect-ratio:1602/981}
+.dialog-art>img{display:block;width:100%;height:100%;object-fit:contain}
+.dialog-close{position:absolute;left:50%;bottom:1.2%;transform:translateX(-50%);width:14%;aspect-ratio:8/3;font-size:clamp(11px,1.3vw,20px);background-image:url('assets/button-red.webp')}
+.reference-dialog{padding:12px;background:#350a15;border:3px solid #d2aa50;border-radius:14px;text-align:center}
+.reference-dialog>img{display:block;max-width:86vw;max-height:78svh;width:auto;height:auto;margin:10px auto 0;object-fit:contain}
+.reference-close{width:clamp(120px,14vw,220px);aspect-ratio:8/3;margin:0 auto;background-image:url('assets/button-red.webp');font-size:clamp(11px,1.2vw,19px)}
+
+/* Victory uses the approved artwork with invisible hotspots. */
+#victory{position:fixed;inset:0;display:grid;place-items:center;background:#080604}
+.victory-stage{position:relative;width:min(100vw,calc(100svh * 1672 / 941));aspect-ratio:1672/941}
+.victory-stage>img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.victory-replay{left:29.4%;top:82.4%;width:25.3%;height:9.0%}
+.victory-return{left:58.3%;top:82.4%;width:34.8%;height:9.0%}
+
+@media(max-width:700px) and (orientation:portrait){
+  html,body{overflow:auto}
+  #game,.intro,#victory{min-height:100svh}
+  .stage,.victory-stage{width:100vw}
+  #game:not(.focus) .tray{gap:1px;padding:2px;grid-template-columns:repeat(3,minmax(0,1fr))}
+  #game.focus .tray{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:3px}
+  .how-button{font-size:1.15cqw}
+}
+@media(pointer:coarse){.piece{touch-action:pan-y}}
+
+
+/* Puzzle completion celebration. The art remains untouched; these are transient effects only. */
+.next-hotspot.ready{animation:nextReadyGlow .8s ease-in-out infinite alternate;box-shadow:0 0 10px 4px rgba(255,228,133,.65),0 0 24px 9px rgba(255,190,57,.42)}
+@keyframes nextReadyGlow{from{filter:brightness(1);box-shadow:0 0 8px 3px rgba(255,232,160,.55),0 0 18px 6px rgba(255,190,57,.30)}to{filter:brightness(1.18);box-shadow:0 0 15px 6px rgba(255,244,191,.92),0 0 32px 12px rgba(255,185,42,.62)}}
+.celebration-layer{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden}
+.celebration-bit{position:fixed;left:var(--x);top:var(--y);width:10px;height:16px;background:var(--c);opacity:0;transform:translate(-50%,-50%) scale(.25) rotate(0deg);box-shadow:0 0 5px rgba(255,221,126,.42)}
+.celebration-bit.star{width:17px;height:17px;background:var(--c);clip-path:polygon(50% 0,61% 36%,100% 50%,61% 64%,50% 100%,39% 64%,0 50%,39% 36%)}
+.celebration-bit.ribbon{width:7px;height:24px;border-radius:50% 15% 50% 15%;background:var(--c)}
+.celebration-layer.burst .celebration-bit{animation:presentBurst 1.55s cubic-bezier(.16,.72,.25,1) var(--delay) both}
+@keyframes presentBurst{0%{opacity:0;transform:translate(-50%,-50%) scale(.2) rotate(0)}10%{opacity:1}74%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1) rotate(var(--rot))}}
+@media(prefers-reduced-motion:reduce){.next-hotspot.ready{animation:none;box-shadow:0 0 12px 5px rgba(255,232,160,.8)}.celebration-layer.burst .celebration-bit{animation-duration:.42s}}

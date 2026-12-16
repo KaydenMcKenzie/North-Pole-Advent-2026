@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 21 — Christmas Pieces</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+  <section id="intro" class="intro intro-step-0" aria-label="Everett's Wrapping Parlor introduction">
+    <div id="introArt" class="intro-art">
+      <img id="sceneImage" src="assets/scene1.webp" alt="Everett working in the Wrapping Parlor" draggable="false">
+      <button id="letsPlay" class="illustrated-button intro-play" hidden type="button">Let's Play</button>
+    </div>
+  </section>
+
+  <section id="game" hidden aria-label="Christmas Pieces jigsaw challenge">
+    <div id="stage" class="stage">
+      <img id="stageArt" class="stage-art" src="assets/standard-board.webp" alt="Christmas Pieces gameboard" draggable="false">
+
+      <div id="assembly" class="assembly" aria-label="Puzzle assembly area">
+        <div id="zoomArea"><svg id="puzzleBoard" xmlns="http://www.w3.org/2000/svg"></svg></div>
+      </div>
+
+      <button id="reference" class="reference" type="button" aria-label="Enlarge completed design">
+        <img id="referenceImage" alt="Completed design reference">
+      </button>
+
+      <div id="round" class="counter round-counter" aria-label="Round"></div>
+      <div id="count" class="counter count-counter" aria-label="Pieces completed"></div>
+      <div id="tray" class="tray" aria-label="Scrollable puzzle piece tray"></div>
+
+      <button id="howToPlay" class="illustrated-button how-button" type="button">How to Play</button>
+
+      <button id="focusMode" class="art-hotspot focus-hotspot" type="button" aria-label="Focus Mode"></button>
+      <button id="zoomOut" class="art-hotspot zoom-out-hotspot" type="button" aria-label="Zoom out"></button>
+      <button id="zoomIn" class="art-hotspot zoom-in-hotspot" type="button" aria-label="Zoom in"></button>
+      <button id="exitFocus" class="art-hotspot exit-focus-hotspot" type="button" aria-label="Exit Focus Mode"></button>
+      <button id="clearPuzzle" class="art-hotspot clear-hotspot" type="button" aria-label="Clear puzzle"></button>
+      <button id="nextPuzzle" class="art-hotspot next-hotspot" type="button" aria-label="Next Puzzle"></button>
+
+      <div id="notice" class="sr-only" role="status" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <section id="victory" hidden aria-label="Christmas Pieces completed">
+    <div class="victory-stage">
+      <img src="assets/victory.webp" alt="Everett congratulates the players for completing Christmas Pieces" draggable="false">
+      <button id="playAgain" class="art-hotspot victory-replay" type="button" aria-label="Play Again"></button>
+      <button id="returnNorthPole" class="art-hotspot victory-return" type="button" aria-label="Return to the North Pole"></button>
+    </div>
+  </section>
+</main>
+
+<dialog id="howDialog" class="art-dialog">
+  <div class="dialog-art">
+    <img src="assets/instructions.webp" alt="How to Play Christmas Pieces">
+    <button id="closeHow" class="illustrated-button dialog-close" type="button">Close</button>
+  </div>
+</dialog>
+
+<dialog id="referenceDialog" class="reference-dialog">
+  <button id="closeReference" class="illustrated-button reference-close" type="button">Close</button>
+  <img id="largeReference" alt="Enlarged completed puzzle design">
+</dialog>
+
+<div id="dragGhost" hidden></div>
+<div id="celebrationFx" class="celebration-layer" aria-hidden="true"></div>
+<script src="game.js"></script>
+</body>
+</html>

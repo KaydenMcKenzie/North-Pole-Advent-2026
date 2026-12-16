@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Day 19 — Music Hall Connections</title>
+<style>
+@page { size: 1672px 941px; margin: 0; }
+* { box-sizing: border-box; }
+html,body { margin:0; width:100%; height:100%; background:#110205; overflow:hidden; }
+body { display:grid; place-items:center; font-family: Georgia, "Times New Roman", serif; }
+#fit { position:relative; }
+#game {
+  position:absolute; left:0; top:0; width:1672px; height:941px;
+  transform-origin:top left;
+  background:url("assets/gameboard.webp") center/100% 100% no-repeat;
+  overflow:hidden; user-select:none; -webkit-user-select:none;
+}
+
+.round-button {
+  position:absolute; top:181px; width:64px; height:64px;
+  transform:translateX(-50%);
+  z-index:20;
+  display:grid; place-items:center;
+  border-radius:50%;
+  color:#f9e8b0;
+  font:900 31px/1 Georgia,"Times New Roman",serif;
+  text-shadow:
+    0 2px 1px #351406,
+    1px 0 0 #6d3209,
+    -1px 0 0 #6d3209;
+  border:4px solid #e0aa3e;
+  background:
+    radial-gradient(circle at 38% 30%, rgba(255,255,255,.13), transparent 26%),
+    radial-gradient(circle at 45% 38%, #107248 0%, #095737 53%, #053721 100%);
+  box-shadow:
+    inset 0 0 0 2px #6f3108,
+    inset 0 0 9px rgba(255,220,101,.30),
+    0 3px 4px rgba(47,7,0,.55);
+  pointer-events:none;
+}
+.round-button::after {
+  content:"";
+  position:absolute; inset:7px;
+  border-radius:50%;
+  border:1px solid rgba(255,221,119,.40);
+}
+.round-button.active {
+  border-color:#ffd66b;
+  background:
+    radial-gradient(circle at 38% 30%, rgba(255,255,255,.16), transparent 24%),
+    radial-gradient(circle at 45% 38%, #d72d2d 0%, #af151a 52%, #74070d 100%);
+  box-shadow:
+    inset 0 0 0 2px #7a2c08,
+    inset 0 0 11px rgba(255,221,106,.38),
+    0 0 9px 4px rgba(255,207,44,.86),
+    0 0 21px 8px rgba(255,176,0,.33);
+}
+
+.word-tile {
+  position:absolute; z-index:15;
+  border:0; background:transparent;
+  display:flex; align-items:center; justify-content:center;
+  padding:8px 10px;
+  color:#541f16;
+  font:900 23px/1.05 Georgia,"Times New Roman",serif;
+  text-transform:uppercase;
+  text-align:center;
+  cursor:pointer;
+}
+.word-tile.long { font-size:19px; }
+.word-tile.verylong { font-size:16px; }
+.word-tile.selected {
+  color:#fff2bf;
+  text-shadow:0 2px 2px #43070a;
+}
+.word-tile.selected::before {
+  content:"";
+  position:absolute; inset:10px;
+  z-index:-1;
+  border-radius:13px;
+  background:linear-gradient(180deg,#a8171f,#770a10);
+  box-shadow:
+    inset 0 0 0 3px #efc65e,
+    0 0 10px rgba(255,200,43,.60);
+}
+.word-tile.wrong { animation:wrong .42s ease; }
+@keyframes wrong {
+  0%,100% { transform:translateX(0); }
+  25% { transform:translateX(-7px); }
+  75% { transform:translateX(7px); }
+}
+
+.row-cover {
+  position:absolute; left:465px; width:747px; height:110px;
+  z-index:16;
+  background:
+    radial-gradient(circle at 50% 45%, rgba(126,13,17,.22), transparent 60%),
+    linear-gradient(180deg,#760b0f,#590508 58%,#70090d);
+}
+.solved-banner {
+  position:absolute; left:476px; width:725px; height:94px;
+  z-index:17;
+  background:url("assets/solved_banner.webp") center/100% 100% no-repeat;
+  display:grid; place-items:center;
+  text-align:center; color:#581710;
+  filter:drop-shadow(0 3px 3px rgba(47,5,0,.35));
+  padding:4px 120px;
+}
+.solved-banner strong {
+  display:block; font-size:19px; line-height:1.02;
+  text-transform:uppercase; letter-spacing:.01em;
+}
+.solved-banner span {
+  display:block; margin-top:4px;
+  font-size:12px; line-height:1;
+  font-weight:900; white-space:nowrap;
+}
+
+.hotspot {
+  position:absolute; z-index:30;
+  border:0; background:transparent; color:transparent;
+  cursor:pointer; padding:0;
+}
+#howto { left:640px; top:109px; width:394px; height:69px; }
+#shuffle { left:397px; top:770px; width:271px; height:82px; }
+#deselect { left:687px; top:770px; width:296px; height:82px; }
+#hint { left:1001px; top:770px; width:270px; height:82px; }
+
+#feedback {
+  position:absolute; z-index:35;
+  left:50%; top:872px; transform:translateX(-50%);
+  width:590px;
+  text-align:center;
+  color:#fff1ae;
+  font:900 15px/1.2 Georgia,"Times New Roman",serif;
+  text-shadow:0 2px 3px #350306,0 0 8px #76130d;
+  opacity:0; pointer-events:none;
+}
+#feedback.show { opacity:1; }
+
+.overlay {
+  position:absolute; inset:0; z-index:60;
+  display:none; place-items:center;
+  background:rgba(28,0,4,.58);
+}
+.overlay.show { display:grid; }
+#howtoPanel { position:relative; width:1120px; max-width:88%; }
+#howtoPanel img { display:block; width:100%; height:auto; }
+#howtoClose {
+  position:absolute; left:36.3%; top:74.7%; width:27.5%; height:12%;
+  border:0; background:transparent; color:transparent; cursor:pointer;
+}
+
+
+#roundOverlay {
+  background: rgba(18,0,3,.72);
+}
+.completion-art {
+  position: absolute;
+  inset: 0;
+  width: 1672px;
+  height: 941px;
+  object-fit: contain;
+  pointer-events: none;
+  display: none;
+}
+.completion-art.show {
+  display: block;
+}
+#nextRound {
+  position: absolute;
+  z-index: 80;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  cursor: pointer;
+  padding: 0;
+}
+#roundOverlay.round-state #nextRound {
+  left: 520px;
+  top: 480px;
+  width: 430px;
+  height: 115px;
+}
+#roundOverlay.bravo-state #nextRound {
+  left: 515px;
+  top: 555px;
+  width: 640px;
+  height: 155px;
+}
+
+button:focus-visible { outline:4px solid #fff4a2; outline-offset:-4px; }
+@media (prefers-reduced-motion:reduce) {
+  * { animation:none!important; transition:none!important; }
+}
+</style>
+</head>
+<body>
+<div id="fit">
+  <div id="game">
+    <div id="roundLayer">
+      <div class="round-button active" style="left:560px" data-round="0">1</div>
+<div class="round-button" style="left:672px" data-round="1">2</div>
+<div class="round-button" style="left:782px" data-round="2">3</div>
+<div class="round-button" style="left:894px" data-round="3">4</div>
+<div class="round-button" style="left:1005px" data-round="4">5</div>
+<div class="round-button" style="left:1116px" data-round="5">6</div>
+    </div>
+
+    <div id="solvedLayer"></div>
+    <div id="tileLayer">
+      <button type="button" class="word-tile" style="left:476px;top:276px;width:172px;height:107px" data-word="TINSEL">TINSEL</button>
+<button type="button" class="word-tile" style="left:659px;top:275px;width:173px;height:108px" data-word="SING">SING</button>
+<button type="button" class="word-tile" style="left:842px;top:276px;width:172px;height:106px" data-word="FLURRY">FLURRY</button>
+<button type="button" class="word-tile" style="left:1025px;top:275px;width:172px;height:107px" data-word="ORNAMENT">ORNAMENT</button>
+<button type="button" class="word-tile" style="left:475px;top:393px;width:174px;height:108px" data-word="HARP">HARP</button>
+<button type="button" class="word-tile" style="left:659px;top:393px;width:173px;height:108px" data-word="WHISTLE">WHISTLE</button>
+<button type="button" class="word-tile" style="left:842px;top:393px;width:173px;height:108px" data-word="FROST">FROST</button>
+<button type="button" class="word-tile" style="left:1025px;top:393px;width:173px;height:108px" data-word="TRUMPET">TRUMPET</button>
+<button type="button" class="word-tile" style="left:475px;top:512px;width:174px;height:108px" data-word="WREATH">WREATH</button>
+<button type="button" class="word-tile" style="left:659px;top:512px;width:173px;height:108px" data-word="CHANT">CHANT</button>
+<button type="button" class="word-tile" style="left:842px;top:512px;width:172px;height:108px" data-word="SLEET">SLEET</button>
+<button type="button" class="word-tile" style="left:1025px;top:512px;width:173px;height:108px" data-word="FLUTE">FLUTE</button>
+<button type="button" class="word-tile" style="left:476px;top:631px;width:173px;height:107px" data-word="GARLAND">GARLAND</button>
+<button type="button" class="word-tile" style="left:659px;top:631px;width:173px;height:107px" data-word="BLIZZARD">BLIZZARD</button>
+<button type="button" class="word-tile" style="left:842px;top:631px;width:172px;height:107px" data-word="VIOLIN">VIOLIN</button>
+<button type="button" class="word-tile" style="left:1025px;top:631px;width:172px;height:107px" data-word="HUM">HUM</button>
+    </div>
+
+    <button id="howto" class="hotspot" type="button" aria-label="How To Play">How To Play</button>
+    <button id="shuffle" class="hotspot" type="button" aria-label="Shuffle">Shuffle</button>
+    <button id="deselect" class="hotspot" type="button" aria-label="Deselect">Deselect</button>
+    <button id="hint" class="hotspot" type="button" aria-label="Hint">Hint</button>
+
+    <div id="feedback" role="status" aria-live="polite"></div>
+
+    <div id="howtoOverlay" class="overlay" aria-hidden="true">
+      <div id="howtoPanel" role="dialog" aria-modal="true" aria-label="How To Play">
+        <img src="assets/how_to_play.webp" alt="How To Play instructions">
+        <button id="howtoClose" type="button" aria-label="Got It">Got It</button>
+      </div>
+    </div>
+
+    <div id="hintOverlay" class="overlay" aria-hidden="true">
+      <div class="modal" role="dialog" aria-modal="true">
+        <h2>Hint</h2>
+        <p id="hintText"></p>
+        <button id="hintClose" type="button">Got It</button>
+      </div>
+    </div>
+
+    <div id="roundOverlay" class="overlay" aria-hidden="true">
+      <img id="roundCompleteArt" class="completion-art" src="assets/round_complete.webp" alt="Round Complete — Ready for the next musical challenge?">
+      <img id="bravoArt" class="completion-art" src="assets/bravo.webp" alt="Bravo — All six Music Hall Connections rounds are complete!">
+      <button id="nextRound" type="button" aria-label="Next Round">Next Round</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+const W=1672,H=941;
+const rounds=[{"name": "The Maestro’s Warm-Up", "groups": [{"title": "Musical Instruments", "words": ["HARP", "FLUTE", "VIOLIN", "TRUMPET"], "hint": "Things you can play in an orchestra."}, {"title": "Ways to Make Music", "words": ["SING", "HUM", "WHISTLE", "CHANT"], "hint": "Things you can do with your voice."}, {"title": "Christmas Decorations", "words": ["WREATH", "TINSEL", "GARLAND", "ORNAMENT"], "hint": "Things that make the North Pole look festive."}, {"title": "Winter Weather", "words": ["BLIZZARD", "FLURRY", "SLEET", "FROST"], "hint": "What might be happening outside the Music Hall."}]}, {"name": "The Enchanted Orchestra", "groups": [{"title": "Parts of a Musical Performance", "words": ["VERSE", "CHORUS", "BRIDGE", "REFRAIN"], "hint": "Sections you might hear in a song."}, {"title": "Things With Keys", "words": ["PIANO", "LOCK", "TYPEWRITER", "KEYBOARD"], "hint": "Some keys make music; others open things or type."}, {"title": "Things That Ring", "words": ["BELL", "CHIME", "TELEPHONE", "ALARM"], "hint": "They can all make a ringing sound."}, {"title": "Things That Can Be Strung", "words": ["GUITAR", "BEADS", "LIGHTS", "POPCORN"], "hint": "A musical instrument and three things you might thread together."}]}, {"name": "The Maestro’s Grand Finale", "groups": [{"title": "Words Before “BELL”", "words": ["JINGLE", "SLEIGH", "DOOR", "HAND"], "hint": "Each word can go immediately before the same four-letter noun."}, {"title": "Words Before “NOTE”", "words": ["FOOT", "BANK", "HIGH", "LOVE"], "hint": "Each can precede a word meaning a short written message or a musical sound."}, {"title": "Words Before “LIGHT”", "words": ["STAR", "MOON", "CANDLE", "SPOT"], "hint": "Each combines with the same word to make a familiar compound."}, {"title": "Words Before “BOARD”", "words": ["SCORE", "KEY", "DASH", "CHESS"], "hint": "Each forms a familiar word when followed by BOARD."}]}, {"name": "The Winter Concert", "groups": [{"title": "Musical Dynamics", "words": ["FORTE", "PIANO", "CRESCENDO", "DIMINUENDO"], "hint": "These terms tell musicians how loudly or softly to play."}, {"title": "Parts of a Sleigh", "words": ["RUNNER", "SEAT", "SHAFT", "DASHBOARD"], "hint": "Pieces you might find on a traditional sleigh."}, {"title": "Festive Aromas", "words": ["CINNAMON", "PINE", "CLOVE", "VANILLA"], "hint": "Scents you might notice in the North Pole."}, {"title": "Things That Can Be Tuned", "words": ["RADIO", "VIOLA", "ENGINE", "VOICE"], "hint": "You can adjust each one to make it work or sound better."}]}, {"name": "The Frosted Encore", "groups": [{"title": "Words Before “HOUSE”", "words": ["GINGERBREAD", "GREEN", "LIGHT", "TREE"], "hint": "Each combines with HOUSE to make a familiar word."}, {"title": "Words Before “DROP”", "words": ["COUGH", "RAIN", "TEAR", "BACK"], "hint": "Add DROP to each to make a familiar word."}, {"title": "Words Before “MAN”", "words": ["MAIL", "POLICE", "POST", "CRAFTS"], "hint": "Each makes a familiar word or expression when followed by MAN."}, {"title": "Words Before “TIME”", "words": ["BED", "DAY", "PLAY", "SPRING"], "hint": "Follow each word with TIME."}]}, {"name": "The Grand North Pole Encore", "groups": [{"title": "Words Before “WORK”", "words": ["CLOCK", "HOME", "FIRE", "TEAM"], "hint": "They all form familiar words when followed by WORK."}, {"title": "Words Before “BALL”", "words": ["SNOW", "CRYSTAL", "MOTH", "CANNON"], "hint": "Each can be followed by BALL."}, {"title": "Words Before “BOOK”", "words": ["SONG", "NOTE", "SCRAP", "COOK"], "hint": "Each becomes a familiar word when BOOK is added."}, {"title": "Words Before “STAR”", "words": ["NORTH", "SHOOTING", "ROCK", "MORNING"], "hint": "Each makes a familiar expression with STAR."}]}];
+const slots=[[476, 276, 172, 107], [659, 275, 173, 108], [842, 276, 172, 106], [1025, 275, 172, 107], [475, 393, 174, 108], [659, 393, 173, 108], [842, 393, 173, 108], [1025, 393, 173, 108], [475, 512, 174, 108], [659, 512, 173, 108], [842, 512, 172, 108], [1025, 512, 173, 108], [476, 631, 173, 107], [659, 631, 173, 107], [842, 631, 172, 107], [1025, 631, 172, 107]];
+const rowY=[276,393,512,631];
+const initialWords=["TINSEL", "SING", "FLURRY", "ORNAMENT", "HARP", "WHISTLE", "FROST", "TRUMPET", "WREATH", "CHANT", "SLEET", "FLUTE", "GARLAND", "BLIZZARD", "VIOLIN", "HUM"];
+
+const fit=document.getElementById("fit");
+const game=document.getElementById("game");
+const roundLayer=document.getElementById("roundLayer");
+const tileLayer=document.getElementById("tileLayer");
+const solvedLayer=document.getElementById("solvedLayer");
+const feedback=document.getElementById("feedback");
+
+let roundIndex=0;
+let selected=[];
+let solved=[];
+let remaining=[...initialWords];
+let locked=false;
+let hintStep=0;
+let feedbackTimer=0;
+
+function fitGame(){
+  const s=Math.min(innerWidth/W,innerHeight/H);
+  fit.style.width=(W*s)+"px";
+  fit.style.height=(H*s)+"px";
+  game.style.transform=`scale(${s})`;
+}
+addEventListener("resize",fitGame);
+fitGame();
+
+function shuffleArray(a){
+  a=[...a];
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function classForWord(word){
+  if(word.length>=11)return " verylong";
+  if(word.length>=9)return " long";
+  return "";
+}
+
+function renderRounds(){
+  roundLayer.querySelectorAll(".round-button").forEach((el,i)=>{
+    el.classList.toggle("active",i===roundIndex);
+  });
+}
+
+function renderTiles(){
+  tileLayer.replaceChildren();
+  remaining.forEach((word,i)=>{
+    const slotIndex=solved.length*4+i;
+    const [x,y,w,h]=slots[slotIndex];
+    const b=document.createElement("button");
+    b.type="button";
+    b.className="word-tile"+classForWord(word)+(selected.includes(word)?" selected":"");
+    b.style.left=x+"px"; b.style.top=y+"px"; b.style.width=w+"px"; b.style.height=h+"px";
+    b.dataset.word=word;
+    b.textContent=word;
+    b.setAttribute("aria-pressed",selected.includes(word)?"true":"false");
+    b.addEventListener("click",()=>choose(word));
+    tileLayer.appendChild(b);
+  });
+}
+
+function renderSolved(){
+  solvedLayer.replaceChildren();
+  solved.forEach((group,row)=>{
+    const cover=document.createElement("div");
+    cover.className="row-cover";
+    cover.style.top=(rowY[row]-1)+"px";
+
+    const banner=document.createElement("div");
+    banner.className="solved-banner";
+    banner.style.top=(rowY[row]+7)+"px";
+    banner.innerHTML=`<div><strong>${group.title}</strong><span>${group.words.join(" • ")}</span></div>`;
+    solvedLayer.append(cover,banner);
+  });
+}
+
+function render(){
+  renderRounds();
+  renderSolved();
+  renderTiles();
+}
+
+function startRound(){
+  selected=[];
+  solved=[];
+  locked=false;
+  hintStep=0;
+  remaining=roundIndex===0
+    ? [...initialWords]
+    : shuffleArray(rounds[roundIndex].groups.flatMap(g=>g.words));
+  closeAll();
+  render();
+}
+
+function choose(word){
+  if(locked)return;
+  if(selected.includes(word)){
+    selected=selected.filter(w=>w!==word);
+    renderTiles();
+    return;
+  }
+  if(selected.length>=4)return;
+  selected.push(word);
+  renderTiles();
+  if(selected.length===4){
+    locked=true;
+    setTimeout(checkSelection,170);
+  }
+}
+
+function checkSelection(){
+  const groups=rounds[roundIndex].groups;
+  const match=groups.find(g=>!solved.includes(g)&&selected.every(w=>g.words.includes(w)));
+
+  if(match){
+    solved.push(match);
+    remaining=remaining.filter(w=>!match.words.includes(w));
+    selected=[];
+    locked=false;
+    hintStep=0;
+    render();
+    showFeedback("Connection found: "+match.title,900);
+    if(solved.length===4)setTimeout(showRoundComplete,700);
+    return;
+  }
+
+  const near=groups.find(g=>!solved.includes(g)&&selected.filter(w=>g.words.includes(w)).length===3);
+  document.querySelectorAll(".word-tile.selected").forEach(el=>el.classList.add("wrong"));
+  showFeedback(near?"So close! Three belong together.":"Not quite — try another combination.",1100);
+  setTimeout(()=>{
+    selected=[];
+    locked=false;
+    renderTiles();
+  },600);
+}
+
+function showFeedback(text,ms){
+  clearTimeout(feedbackTimer);
+  feedback.textContent=text;
+  feedback.classList.add("show");
+  feedbackTimer=setTimeout(()=>feedback.classList.remove("show"),ms);
+}
+
+function openOverlay(id){
+  const el=document.getElementById(id);
+  el.classList.add("show");
+  el.setAttribute("aria-hidden","false");
+}
+function closeOverlay(id){
+  const el=document.getElementById(id);
+  el.classList.remove("show");
+  el.setAttribute("aria-hidden","true");
+}
+function closeAll(){
+  ["howtoOverlay","hintOverlay","roundOverlay"].forEach(closeOverlay);
+}
+
+function showRoundComplete(){
+  locked=true;
+  const last=roundIndex===rounds.length-1;
+  if(last && window.parent!==window){
+    window.parent.postMessage({type:"north-pole-day-19-complete"},"*");
+    return;
+  }
+  const overlay=document.getElementById("roundOverlay");
+  const roundArt=document.getElementById("roundCompleteArt");
+  const bravoArt=document.getElementById("bravoArt");
+  const next=document.getElementById("nextRound");
+
+  overlay.classList.toggle("round-state", !last);
+  overlay.classList.toggle("bravo-state", last);
+  roundArt.classList.toggle("show", !last);
+  bravoArt.classList.toggle("show", last);
+
+  next.textContent=last?"Play Again":"Next Round";
+  next.setAttribute("aria-label", last?"Play Again":"Next Round");
+
+  openOverlay("roundOverlay");
+}
+
+document.getElementById("howto").onclick=()=>openOverlay("howtoOverlay");
+document.getElementById("howtoClose").onclick=()=>closeOverlay("howtoOverlay");
+
+document.getElementById("shuffle").onclick=()=>{
+  if(locked)return;
+  remaining=shuffleArray(remaining);
+  selected=[];
+  renderTiles();
+};
+document.getElementById("deselect").onclick=()=>{
+  if(locked)return;
+  selected=[];
+  renderTiles();
+};
+document.getElementById("hint").onclick=()=>{
+  const group=rounds[roundIndex].groups.find(g=>!solved.includes(g));
+  if(!group)return;
+  hintStep++;
+  document.getElementById("hintText").textContent=
+    hintStep%2===1 ? group.hint : `Look for a group containing “${group.words[0]}”.`;
+  openOverlay("hintOverlay");
+};
+document.getElementById("hintClose").onclick=()=>closeOverlay("hintOverlay");
+
+document.getElementById("nextRound").onclick=()=>{
+  roundIndex=(roundIndex===rounds.length-1)?0:roundIndex+1;
+  startRound();
+};
+
+document.querySelectorAll(".overlay").forEach(o=>{
+  o.addEventListener("click",e=>{if(e.target===o)closeOverlay(o.id);});
+});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeAll();});
+
+window.__connections={
+  getState:()=>({roundIndex,selected:[...selected],solved:solved.map(g=>g.title),remaining:[...remaining]}),
+  solveCurrentGroup:(index=0)=>{
+    const group=rounds[roundIndex].groups.filter(g=>!solved.includes(g))[index];
+    if(!group)return false;
+    selected=[...group.words];
+    locked=true;
+    checkSelection();
+    return true;
+  }
+};
+
+// Initial markup already matches Round 1 exactly.
+// Attach listeners to the initial tiles without repainting the page.
+document.querySelectorAll(".word-tile").forEach(b=>{
+  const word=b.dataset.word;
+  b.classList.add(...classForWord(word).trim().split(/\s+/).filter(Boolean));
+  b.addEventListener("click",()=>choose(word));
+});
+})();
+</script>
+</body>
+</html>

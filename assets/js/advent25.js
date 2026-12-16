@@ -24,7 +24,7 @@ const ADVENT_2026_DAYS = {
   18:{title:'Winter Clock Tower',activity:'The Winter Clock'},
   19:{title:'Music Hall',activity:'Christmas Connections'},
   20:{title:'Ornament Atelier',activity:'Enchanted Ornament'},
-  21:{title:'Wrapping Parlor',activity:'Activity to be finalized'},
+  21:{title:'Wrapping Parlor',activity:'Christmas Pieces'},
   22:{title:'Mapmaker’s Study',activity:'Double Cryptograms'},
   23:{title:'The Enchanted Mystery',activity:'Stolen Naughty & Nice List'},
   24:{title:'Explorer’s Lodge',activity:'Grand North Pole Scavenger Hunt'},
@@ -151,6 +151,10 @@ for(const btn of buttons){
    if(day===15 && day<=state.availableThrough){window.location.href='advent/day_15_candy_cane_confectionery/day_15_candy_cane_confectionery_experience.html';return;}
    if(day===16 && day<=state.availableThrough){window.location.href='advent/day_16_mechanical_room/day_16_mechanical_room_experience.html';return;}
    if(day===17 && day<=state.availableThrough){window.location.href='advent/day_17_reindeer_flight_lineup/day_17_reindeer_flight_lineup_experience.html';return;}
+   if(day===18 && day<=state.availableThrough){window.location.href='advent/day_18_clock_tower/day_18_clock_tower_experience.html';return;}
+   if(day===19 && day<=state.availableThrough){window.location.href='advent/day_19_music_hall/day_19_music_hall_experience.html';return;}
+   if(day===20 && day<=state.availableThrough){window.location.href='advent/day_20_ornament_atelier/index.html';return;}
+   if(day===21 && day<=state.availableThrough){window.location.href='advent/day_21_wrapping_parlor/index.html';return;}
   if(day===state.today)showZoom(day,btn);
   else if(day<=state.availableThrough)openPreview(day); // Earlier days: replay, without the grand entrance.
   else refreshDoorAvailability();
