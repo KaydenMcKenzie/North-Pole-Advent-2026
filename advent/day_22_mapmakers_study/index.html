@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Day 22 — The Mapmaker’s Study</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="map-data.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <main class="page">
+    <div id="shell" aria-label="Day 22 — The Mapmaker’s Study">
+      <img id="interfaceArt" src="assets/interface.png" alt="Day 22 — The Mapmaker’s Study Christmas game interface">
+
+      <div id="viewport" tabindex="0" aria-label="North Pole map. Use the arrow keys, the illustrated direction buttons, or tap an adjacent square.">
+        <div id="board">
+          <img id="boardArt" src="assets/board.png" alt="" draggable="false">
+          <canvas id="fog" width="1250" height="685" aria-hidden="true"></canvas>
+          <div id="targets" aria-hidden="false"></div>
+          <img id="player" src="assets/courier.png" alt="Elf courier carrying Gideon’s letter" draggable="false">
+        </div>
+      </div>
+
+      <output id="movesValue" class="counter-value moves-value" aria-label="Moves">0</output>
+      <output id="encountersValue" class="counter-value encounters-value" aria-label="Encounters found">0 / 12</output>
+
+      <button id="back" class="control-hotspot back-hotspot" type="button" aria-label="Back"></button>
+      <button class="control-hotspot up-hotspot" type="button" data-dir="up" aria-label="Move up"></button>
+      <button class="control-hotspot left-hotspot" type="button" data-dir="left" aria-label="Move left"></button>
+      <button class="control-hotspot right-hotspot" type="button" data-dir="right" aria-label="Move right"></button>
+      <button class="control-hotspot down-hotspot" type="button" data-dir="down" aria-label="Move down"></button>
+      <button id="plus" class="control-hotspot zoom-in-hotspot" type="button" aria-label="Zoom in"></button>
+      <button id="minus" class="control-hotspot zoom-out-hotspot" type="button" aria-label="Zoom out"></button>
+      <button id="reset" class="control-hotspot reset-hotspot" type="button" aria-label="Reset Day 22"></button>
+
+      <span id="status" class="sr-only" role="status" aria-live="polite">Loading map…</span>
+      <span id="saveNote" class="sr-only">Progress is saved on this browser when storage is available.</span>
+    </div>
+  </main>
+
+  <div id="storyOverlay" class="story-overlay" hidden aria-live="polite">
+    <div id="storyStage" class="story-stage">
+      <img id="storyImage" alt="" draggable="false">
+      <button id="beginJourney" class="story-hotspot begin-hotspot" type="button" aria-label="Begin Journey" hidden></button>
+      <button id="victoryExit" class="story-hotspot victory-exit-hotspot" type="button" aria-label="Exit" hidden></button>
+      <button id="victoryReplay" class="story-hotspot victory-replay-hotspot" type="button" aria-label="Play Again" hidden></button>
+    </div>
+  </div>
+
+  <dialog id="scene">
+    <div class="scene-card">
+      <div class="dialog-kicker" id="sceneType">Encounter</div>
+      <h2 id="sceneTitle"></h2>
+      <img id="sceneImage" class="scene-image" alt="" hidden>
+      <p id="sceneText"></p>
+      <button id="continue" type="button">Continue</button>
+    </div>
+  </dialog>
+
+  <noscript>JavaScript is required to play.</noscript>
+</body>
+</html>

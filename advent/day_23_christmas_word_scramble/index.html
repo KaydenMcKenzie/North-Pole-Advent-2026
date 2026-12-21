@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=yes">
+<title>Day 23 — Christmas Word Scramble — Standalone Test</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#160d08;touch-action:pan-x pan-y pinch-zoom}
+body{font-family:Georgia,"Times New Roman",serif;color:#fff;overflow-x:hidden}
+button,input{font:inherit}
+.screen{display:none;min-height:100vh;width:100%}
+.screen.active{display:flex}
+.scene-screen{align-items:center;justify-content:center;background:#0f0906;overflow:hidden;padding:2vh 2vw}
+.scene-wrap{position:relative;width:min(96vw,calc(94vh * 1672 / 941),1672px);aspect-ratio:1672/941;margin:auto;overflow:hidden}
+.scene-art{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.scene-hotspot{position:absolute;border:0;background:transparent;padding:0;cursor:pointer;border-radius:36px;z-index:3}
+.scene-hotspot:hover,.scene-hotspot:focus-visible{background:rgba(255,236,177,.06);box-shadow:0 0 18px 7px rgba(255,226,142,.55),0 0 38px 12px rgba(255,205,87,.22);outline:0}
+.scene-hotspot:focus-visible{box-shadow:0 0 0 3px rgba(255,220,112,.88),0 0 18px 7px rgba(255,226,142,.62),0 0 38px 12px rgba(255,205,87,.28)}
+.fade-in{animation:sceneIn .55s ease both}
+@keyframes sceneIn{from{opacity:0}to{opacity:1}}
+
+#gameScreen{background:#21130b;align-items:flex-start;justify-content:center;overflow:visible}
+.board-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain;text-align:center;padding:0 0 18px;touch-action:pan-x pan-y pinch-zoom}
+.board-stage{position:relative;width:100%;max-width:1024px;min-width:900px;margin:0 auto;container-type:inline-size;line-height:1;text-align:left}
+.board-art{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.answer-input{position:absolute;z-index:4;display:block;border:0;border-radius:8px;background:transparent;color:#45291b;line-height:1.12;font-family:Georgia,"Times New Roman",serif;font-weight:700;font-size:1.62cqw;letter-spacing:.01em;padding:0 .55cqw;min-width:0;text-align:left;outline:0;box-shadow:none;-webkit-appearance:none;appearance:none}
+.answer-input:focus{outline:2px solid rgba(125,87,26,.72);outline-offset:1px;background:rgba(255,251,226,.24)}
+.answer-input.correct{background:rgba(91,160,96,.20);box-shadow:inset 0 0 0 2px rgba(34,114,51,.84)}
+.answer-input.incorrect{background:rgba(181,54,43,.16);box-shadow:inset 0 0 0 2px rgba(161,40,36,.88)}
+.answer-input.correct:focus,.answer-input.incorrect:focus{outline:2px solid #916d36;outline-offset:1px}
+.board-hotspot{position:absolute;z-index:7;background:transparent;padding:0;border:0;border-radius:40px;cursor:pointer}
+.board-hotspot:hover,.board-hotspot:focus-visible{background:rgba(255,238,188,.08);box-shadow:0 0 13px 5px rgba(255,234,175,.47),0 0 28px 8px rgba(255,205,87,.16);outline:0}
+.board-hotspot:focus-visible{box-shadow:0 0 0 3px rgba(92,210,237,.92),0 0 13px 5px rgba(255,234,175,.47)}
+.hint-popover{position:absolute;z-index:15;width:52%;left:24%;top:80.1%;padding:1.1cqw 1.35cqw;background:#fff0cf;border:3px solid #a17936;border-radius:14px;box-shadow:0 8px 28px rgba(38,21,9,.48);font:700 1.52cqw/1.3 Georgia,"Times New Roman",serif;color:#452616;text-align:center;pointer-events:none}
+.hint-popover[hidden]{display:none}
+.hint-number{display:block;color:#8e1719;font-size:.85em;margin-bottom:.35em}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:900px){.board-stage{margin-left:0;margin-right:0}}
+@media(prefers-reduced-motion:reduce){.fade-in{animation:none}}
+.letter-x{position:absolute;z-index:3;pointer-events:none;width:1.05cqw;height:1.65cqw;transform:translate(-50%,-50%);color:#a51e20;font:bold 1.8cqw/1 Georgia,serif;text-align:center;text-shadow:0 0 2px #fff0cf}.letter-x[hidden]{display:none}
+</style>
+</head>
+<body data-screen="scene1">
+<section id="sceneScreen" class="screen scene-screen active" aria-label="Day 23 introduction">
+  <div class="scene-wrap">
+    <img id="sceneArt" class="scene-art fade-in" src="assets/scene-1.png" alt="Professor Edmund in the Private Sitting Room.">
+    <button id="continueBtn" class="scene-hotspot" type="button" aria-label="Continue" hidden></button>
+    <button id="returnBtn" class="scene-hotspot" type="button" aria-label="Return to courtyard" hidden></button>
+  </div>
+</section>
+<section id="gameScreen" class="screen" aria-label="Christmas Word Scramble">
+  <main class="board-scroll">
+    <div id="boardStage" class="board-stage" role="group" aria-label="30 Christmas word and phrase scrambles">
+      <img class="board-art" src="assets/game-board.png" width="1024" height="1536" alt="Day 23 Christmas Word Scramble with 30 scrambled holiday words and phrases.">
+      <div id="liveFields"></div>
+      <div id="hintPopover" class="hint-popover" hidden role="status"></div>
+      <button id="checkBtn" class="board-hotspot" type="button" aria-label="Check Answers"></button>
+      <button id="hintBtn" class="board-hotspot" type="button" aria-label="Hint"></button>
+      <button id="resetBtn" class="board-hotspot" type="button" aria-label="Reset"></button>
+    </div>
+  </main>
+</section>
+<div id="status" class="sr-only" aria-live="polite"></div>
+<script>
+"use strict";
+const WORDS=[
+ {answer:"Gingerbread",hint:"A spiced Christmas treat that is often shaped into people or houses."},
+ {answer:"Stocking",hint:"Hung by the fireplace and traditionally filled by Santa."},
+ {answer:"Nutcracker",hint:"A wooden holiday soldier traditionally used for cracking nuts."},
+ {answer:"Snowman",hint:"A winter figure built from snow, often with a carrot nose."},
+ {answer:"Ornament",hint:"A decoration hung on a Christmas tree."},
+ {answer:"Evergreen",hint:"A tree or plant that stays green throughout the winter."},
+ {answer:"Fireplace",hint:"A warm hearth where Christmas stockings are often hung."},
+ {answer:"Peppermint",hint:"The cool mint flavour found in many red-and-white Christmas sweets."},
+ {answer:"Candy Cane",hint:"A curved, striped Christmas sweet."},
+ {answer:"Hot Cocoa",hint:"A warm chocolate drink that is perfect after playing in the snow."},
+ {answer:"Sugar Cookie",hint:"A sweet baked treat often cut into Christmas shapes and decorated."},
+ {answer:"Jingle Bells",hint:"They ring merrily on a sleigh."},
+ {answer:"Christmas Eve",hint:"The night immediately before Christmas Day."},
+ {answer:"Snowflake",hint:"A delicate ice crystal that falls from winter clouds."},
+ {answer:"Candle",hint:"A wax light with a wick, often glowing in Christmas windows."},
+ {answer:"Twinkling Lights",hint:"Small glowing decorations strung on trees, houses and garlands."},
+ {answer:"Gift Wrap",hint:"Decorative paper or covering used to hide a present."},
+ {answer:"Fruitcake",hint:"A dense traditional holiday cake filled with dried or candied fruit."},
+ {answer:"Wreath",hint:"A circular decoration usually made from evergreen branches."},
+ {answer:"Chimney",hint:"Santa's traditional way into the house."},
+ {answer:"Toy Soldier",hint:"A miniature uniformed guard often used as a Christmas decoration."},
+ {answer:"Christmas Pudding",hint:"A traditional rich steamed Christmas dessert."},
+ {answer:"Santa Claus",hint:"The jolly man in red who delivers Christmas presents."},
+ {answer:"Turkey Dinner",hint:"A classic Christmas meal centred around a roasted bird."},
+ {answer:"Wrapping Paper",hint:"Decorative paper folded around presents."},
+ {answer:"Presents",hint:"Another word for the gifts waiting under the tree."},
+ {answer:"Boxing Day",hint:"The holiday celebrated on December 26 in Canada and other countries."},
+ {answer:"Reindeer",hint:"The animals that pull Santa's sleigh."},
+ {answer:"Icicles",hint:"Long pointed pieces of frozen water hanging from roofs and branches."},
+ {answer:"North Pole",hint:"Santa's legendary home at the top of the world."}
+];
+const BASE_W=1024,BASE_H=1536;
+const YS=[576,617,658,699,740,781,823,865,906,947,989,1030,1071,1113,1154];
+const LEFT={x:301,w:190},RIGHT={x:800,w:176};
+const $=id=>document.getElementById(id);
+const sceneScreen=$("sceneScreen"),sceneArt=$("sceneArt"),gameScreen=$("gameScreen");
+const continueBtn=$("continueBtn"),returnBtn=$("returnBtn"),fields=$("liveFields"),hintPopover=$("hintPopover"),status=$("status");
+const checkBtn=$("checkBtn"),hintBtn=$("hintBtn"),resetBtn=$("resetBtn");
+const LETTERS=[[["E", 115.0, 589], ["G", 130.5, 589], ["R", 147.5, 589], ["I", 159.5, 589], ["B", 171.5, 589], ["R", 187.5, 589], ["A", 204.5, 589], ["N", 220.5, 589], ["E", 236.0, 589], ["D", 252.0, 589], ["G", 269.5, 589]], [["K", 116.5, 630], ["G", 133.0, 630], ["N", 150.5, 630], ["I", 164.5, 630], ["T", 177.0, 630], ["S", 190.5, 630], ["O", 206.0, 630], ["C", 223.5, 630]], [["T", 115.0, 671], ["R", 131.5, 671], ["U", 148.5, 671], ["C", 165.0, 671], ["E", 181.0, 671], ["K", 197.5, 671], ["R", 213.5, 671], ["N", 230.5, 671], ["A", 247.0, 671], ["C", 264.0, 671]], [["N", 116.5, 712], ["A", 132.5, 712], ["W", 151.5, 712], ["M", 173.5, 712], ["S", 190.5, 712], ["O", 207.0, 712], ["N", 224.5, 712]], [["T", 115.5, 753], ["N", 132.5, 753], ["A", 150.0, 753], ["M", 169.5, 753], ["R", 188.0, 753], ["O", 205.0, 753], ["N", 223.0, 753], ["E", 239.5, 753]], [["N", 116.5, 794], ["E", 133.0, 794], ["E", 147.5, 794], ["V", 162.5, 794], ["G", 178.5, 794], ["R", 196.5, 794], ["E", 211.5, 794], ["R", 228.0, 794], ["E", 242.5, 794]], [["E", 116.0, 836], ["C", 131.0, 836], ["A", 148.0, 836], ["E", 164.0, 836], ["L", 179.0, 836], ["F", 193.0, 836], ["I", 204.5, 836], ["R", 217.5, 836], ["P", 233.5, 836]], [["M", 118.5, 878], ["I", 134.0, 878], ["P", 146.0, 878], ["N", 162.0, 878], ["T", 178.5, 878], ["E", 193.0, 878], ["P", 208.5, 878], ["R", 224.0, 878], ["E", 239.5, 878], ["P", 255.0, 878]], [["D", 117.0, 919], ["Y", 134.0, 919], ["C", 149.0, 919], ["A", 165.5, 919], ["N", 182.5, 919], ["E", 206.0, 919], ["N", 222.5, 919], ["C", 239.0, 919], ["A", 255.5, 919]], [["T", 116.0, 960], ["O", 132.5, 960], ["H", 151.0, 960], ["O", 177.0, 960], ["C", 194.0, 960], ["O", 211.0, 960], ["A", 227.5, 960], ["C", 243.0, 960]], [["R", 116.0, 1002], ["A", 132.5, 1002], ["G", 148.5, 1002], ["U", 166.5, 1002], ["S", 181.5, 1002], ["C", 203.0, 1002], ["O", 220.0, 1002], ["O", 238.0, 1002], ["E", 254.0, 1002], ["K", 269.5, 1002], ["I", 281.5, 1002]], [["L", 115.5, 1043], ["J", 127.0, 1043], ["G", 142.5, 1043], ["N", 159.5, 1043], ["I", 172.5, 1043], ["E", 185.0, 1043], ["B", 207.0, 1043], ["L", 222.0, 1043], ["E", 236.0, 1043], ["S", 250.5, 1043], ["L", 264.5, 1043]], [["H", 116.5, 1084], ["C", 132.5, 1084], ["R", 148.0, 1084], ["I", 160.0, 1084], ["T", 170.5, 1084], ["S", 184.5, 1084], ["M", 200.5, 1084], ["A", 219.5, 1084], ["S", 233.5, 1084], ["V", 254.5, 1084], ["E", 269.0, 1084], ["E", 283.0, 1084]], [["W", 119.5, 1126], ["O", 140.0, 1126], ["F", 157.0, 1126], ["L", 170.5, 1126], ["N", 187.0, 1126], ["S", 203.5, 1126], ["A", 219.5, 1126], ["E", 236.5, 1126], ["K", 254.0, 1126]], [["N", 117.5, 1167], ["E", 134.5, 1167], ["C", 150.0, 1167], ["D", 167.5, 1167], ["A", 186.0, 1167], ["L", 202.0, 1167]], [["K", 596.5, 589], ["W", 611.0, 589], ["T", 626.5, 589], ["I", 639.0, 589], ["I", 647.0, 589], ["N", 657.5, 589], ["L", 670.0, 589], ["N", 684.5, 589], ["G", 699.5, 589], ["T", 719.0, 589], ["S", 731.0, 589], ["H", 744.0, 589], ["G", 759.0, 589], ["I", 770.0, 589], ["L", 780.5, 589]], [["T", 596.5, 630], ["F", 610.5, 630], ["I", 621.0, 630], ["G", 632.0, 630], ["P", 653.5, 630], ["A", 666.0, 630], ["R", 679.5, 630], ["W", 697.0, 630]], [["T", 596.5, 671], ["A", 612.0, 671], ["F", 627.0, 671], ["I", 638.0, 671], ["R", 651.0, 671], ["K", 667.5, 671], ["U", 684.5, 671], ["E", 700.0, 671], ["C", 715.5, 671]], [["H", 599.0, 712], ["R", 616.0, 712], ["A", 635.0, 712], ["W", 653.5, 712], ["T", 670.0, 712], ["E", 685.0, 712]], [["Y", 598.0, 753], ["N", 615.5, 753], ["M", 635.0, 753], ["E", 652.5, 753], ["H", 669.0, 753], ["C", 686.0, 753], ["I", 698.5, 753]], [["Y", 598.0, 794], ["T", 613.5, 794], ["O", 630.0, 794], ["L", 652.5, 794], ["S", 665.5, 794], ["O", 680.5, 794], ["D", 697.5, 794], ["I", 710.5, 794], ["R", 723.0, 794], ["E", 737.5, 794]], [["T", 595.5, 836], ["M", 609.5, 836], ["R", 624.5, 836], ["I", 634.5, 836], ["S", 643.5, 836], ["H", 655.0, 836], ["C", 668.5, 836], ["A", 681.0, 836], ["S", 692.5, 836], ["D", 709.5, 836], ["G", 723.5, 836], ["N", 737.5, 836], ["I", 748.0, 836], ["D", 759.0, 836], ["U", 773.0, 836], ["P", 786.0, 836]], [["T", 597.5, 878], ["N", 614.5, 878], ["A", 630.5, 878], ["A", 647.0, 878], ["S", 662.5, 878], ["S", 683.5, 878], ["U", 699.5, 878], ["A", 715.5, 878], ["L", 731.0, 878], ["C", 746.0, 878]], [["K", 598.0, 919], ["R", 614.5, 919], ["U", 629.5, 919], ["T", 644.5, 919], ["E", 660.0, 919], ["Y", 674.5, 919], ["N", 697.5, 919], ["E", 713.0, 919], ["R", 728.5, 919], ["D", 744.5, 919], ["I", 757.0, 919], ["N", 771.0, 919]], [["P", 597.0, 960], ["N", 612.0, 960], ["P", 627.0, 960], ["I", 638.0, 960], ["G", 649.5, 960], ["W", 665.0, 960], ["A", 682.0, 960], ["R", 699.5, 960], ["P", 721.0, 960], ["E", 734.5, 960], ["P", 748.5, 960], ["A", 761.5, 960], ["R", 776.5, 960]], [["N", 600.0, 1002], ["T", 616.5, 1002], ["S", 630.5, 1002], ["P", 645.5, 1002], ["R", 661.0, 1002], ["E", 677.5, 1002], ["E", 692.5, 1002], ["S", 706.5, 1002]], [["N", 599.5, 1043], ["G", 617.5, 1043], ["I", 630.0, 1043], ["X", 643.0, 1043], ["O", 660.0, 1043], ["B", 677.5, 1043], ["Y", 700.5, 1043], ["A", 717.0, 1043], ["D", 735.0, 1043]], [["E", 598.5, 1084], ["R", 614.5, 1084], ["E", 630.0, 1084], ["N", 647.0, 1084], ["I", 661.5, 1084], ["D", 675.0, 1084], ["E", 692.5, 1084], ["R", 708.5, 1084]], [["L", 598.0, 1126], ["I", 609.5, 1126], ["I", 618.5, 1126], ["E", 631.0, 1126], ["C", 647.0, 1126], ["C", 663.0, 1126], ["S", 678.5, 1126]], [["R", 599.0, 1167], ["H", 616.5, 1167], ["O", 634.5, 1167], ["N", 652.5, 1167], ["T", 669.0, 1167], ["L", 691.5, 1167], ["O", 707.5, 1167], ["P", 725.5, 1167], ["E", 740.0, 1167]]];
+const marks=[];
+function updateMarks(i){const remaining=normalized(inputs[i].value).split("");marks[i].forEach(({letter,el})=>{const j=remaining.indexOf(letter);el.hidden=j<0;if(j>=0)remaining.splice(j,1)})}
+const inputs=[];let lastFocused=0;let hintOpen=false;let introTimer=null;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function pct(v,base){return (100*v/base)+"%"}
+function place(el,x,y,w,h){el.style.left=pct(x,BASE_W);el.style.top=pct(y,BASE_H);el.style.width=pct(w,BASE_W);el.style.height=pct(h,BASE_H)}
+function placeScene(el,x,y,w,h){el.style.left=(100*x/1672)+"%";el.style.top=(100*y/941)+"%";el.style.width=(100*w/1672)+"%";el.style.height=(100*h/941)+"%"}
+function normalized(s){return s.toLocaleUpperCase('en').replace(/[\s'’.,!&\-]+/g,"")}
+function setScene(src,alt,name){
+  sceneArt.classList.remove('fade-in');
+  sceneArt.src=src;sceneArt.alt=alt;
+  void sceneArt.offsetWidth;sceneArt.classList.add('fade-in');
+  document.body.dataset.screen=name;
+}
+function showScene3(){
+  clearTimeout(introTimer);setScene('assets/scene-3.png','Professor Edmund welcomes players to the Christmas Word Scramble.','scene3');
+  continueBtn.hidden=false;returnBtn.hidden=true;
+  placeScene(continueBtn,1010,742,340,76);
+  continueBtn.focus({preventScroll:true});
+}
+function startIntro(){
+  sceneScreen.classList.add('active');gameScreen.classList.remove('active');
+  continueBtn.hidden=true;returnBtn.hidden=true;
+  setScene('assets/scene-1.png','Professor Edmund sits in the Private Sitting Room looking toward the fire.','scene1');
+  introTimer=setTimeout(()=>{
+    setScene('assets/scene-2.png','Professor Edmund turns to welcome the player.','scene2');
+    introTimer=setTimeout(showScene3,reduced?500:1900);
+  },reduced?500:1900);
+}
+function startGame(){
+  clearTimeout(introTimer);closeHint();
+  sceneScreen.classList.remove('active');gameScreen.classList.add('active');
+  document.body.dataset.screen='game';
+  window.scrollTo(0,0);
+  setTimeout(()=>inputs[0]?.focus({preventScroll:true}),50);
+}
+function showVictory(){
+  gameScreen.classList.remove('active');sceneScreen.classList.add('active');
+  continueBtn.hidden=true;returnBtn.hidden=false;
+  setScene('assets/victory.png','Professor Edmund celebrates completing the Christmas Word Scramble.','victory');
+  placeScene(returnBtn,760,664,600,122);
+  window.scrollTo(0,0);returnBtn.focus({preventScroll:true});
+}
+function closeHint(){hintPopover.hidden=true;hintOpen=false;hintBtn.setAttribute('aria-expanded','false')}
+function hintIndex(){
+  const active=document.activeElement;
+  if(active?.classList?.contains('answer-input')) return Number(active.dataset.index);
+  if(inputs[lastFocused]&&normalized(inputs[lastFocused].value)!==normalized(WORDS[lastFocused].answer)) return lastFocused;
+  const firstUnfinished=inputs.findIndex((el,i)=>normalized(el.value)!==normalized(WORDS[i].answer));
+  return firstUnfinished<0?lastFocused:firstUnfinished;
+}
+function showHint(){
+  if(hintOpen){closeHint();return}
+  const i=hintIndex();lastFocused=i;
+  hintPopover.innerHTML='<span class="hint-number">Hint for #'+(i+1)+'</span>'+WORDS[i].hint;
+  hintPopover.hidden=false;hintOpen=true;hintBtn.setAttribute('aria-expanded','true');
+  status.textContent='Hint for word '+(i+1)+': '+WORDS[i].hint;
+}
+function checkAnswers(){
+  closeHint();let correct=0;let firstWrong=-1;
+  inputs.forEach((input,i)=>{
+    const ok=input.value.trim()!==''&&normalized(input.value)===normalized(WORDS[i].answer);
+    input.classList.toggle('correct',ok);input.classList.toggle('incorrect',!ok);input.setAttribute('aria-invalid',String(!ok));
+    if(ok)correct++;else if(firstWrong<0)firstWrong=i;
+  });
+  if(correct===WORDS.length){
+    status.textContent='All 30 answers are correct!';
+    setTimeout(showVictory,reduced?150:850);
+  }else{
+    status.textContent=correct+' of 30 answers correct. Green answers are correct; red answers need another try.';
+    if(firstWrong>=0)inputs[firstWrong].focus({preventScroll:true});
+  }
+}
+function resetGame(){
+  closeHint();inputs.forEach(input=>{input.value='';input.classList.remove('correct','incorrect');input.removeAttribute('aria-invalid')});
+  marks.forEach((_,i)=>updateMarks(i));lastFocused=0;status.textContent='All 30 answers have been cleared.';inputs[0].focus({preventScroll:true});window.scrollTo({top:0,behavior:reduced?'auto':'smooth'});
+}
+WORDS.forEach((word,i)=>{
+  const col=i<15?LEFT:RIGHT;const row=i%15;
+  const input=document.createElement('input');input.type='text';input.className='answer-input';input.autocomplete='off';input.spellcheck=false;input.autocapitalize='words';
+  input.dataset.index=String(i);input.setAttribute('aria-label','Answer for scrambled word '+(i+1));
+  place(input,col.x,YS[row],col.w,30);
+  input.addEventListener('focus',()=>{lastFocused=i});
+  input.addEventListener('input',()=>{updateMarks(i);input.classList.remove('correct','incorrect');input.removeAttribute('aria-invalid')});
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const next=inputs[i+1];if(next){next.focus();next.scrollIntoView({block:'center',inline:'nearest'})}else checkBtn.focus()}});
+  fields.appendChild(input);inputs.push(input);
+  marks.push(LETTERS[i].map(([letter,x,y])=>{const el=document.createElement("span");el.className="letter-x";el.textContent="×";el.hidden=true;el.setAttribute("aria-hidden","true");el.style.left=pct(x,BASE_W);el.style.top=pct(y,BASE_H);fields.appendChild(el);return {letter,el}}));
+});
+place(checkBtn,307,1303,413,61);place(hintBtn,272,1412,231,63);place(resetBtn,523,1408,233,67);
+hintBtn.setAttribute('aria-controls','hintPopover');hintBtn.setAttribute('aria-expanded','false');
+continueBtn.addEventListener('click',startGame);checkBtn.addEventListener('click',checkAnswers);hintBtn.addEventListener('click',e=>{e.stopPropagation();showHint()});resetBtn.addEventListener('click',resetGame);
+returnBtn.addEventListener('click',()=>{
+  window.parent.postMessage({type:'day23-complete'},'*');
+  if(window.parent===window) window.location.href='../../index.html#calendar';
+});
+document.addEventListener('click',e=>{if(hintOpen&&!e.target.closest('#hintBtn')&&!e.target.closest('#hintPopover'))closeHint()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeHint()});
+startIntro();
+</script>
+</body>
+</html>

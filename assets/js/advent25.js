@@ -25,8 +25,8 @@ const ADVENT_2026_DAYS = {
   19:{title:'Music Hall',activity:'Christmas Connections'},
   20:{title:'Ornament Atelier',activity:'Enchanted Ornament'},
   21:{title:'Wrapping Parlor',activity:'Christmas Pieces'},
-  22:{title:'Mapmaker’s Study',activity:'Double Cryptograms'},
-  23:{title:'The Enchanted Mystery',activity:'Stolen Naughty & Nice List'},
+  22:{title:'Mapmaker’s Study',activity:'Mapmaker’s Challenge'},
+  23:{title:'Private Sitting Room',activity:'Christmas Word Scramble'},
   24:{title:'Explorer’s Lodge',activity:'Grand North Pole Scavenger Hunt'},
   25:{title:'Christmas Celebration',activity:'Grand Christmas Celebration'}
 };
@@ -155,6 +155,8 @@ for(const btn of buttons){
    if(day===19 && day<=state.availableThrough){window.location.href='advent/day_19_music_hall/day_19_music_hall_experience.html';return;}
    if(day===20 && day<=state.availableThrough){window.location.href='advent/day_20_ornament_atelier/index.html';return;}
    if(day===21 && day<=state.availableThrough){window.location.href='advent/day_21_wrapping_parlor/index.html';return;}
+   if(day===22 && day<=state.availableThrough){window.location.href='advent/day_22_mapmakers_study/index.html';return;}
+   if(day===23 && day<=state.availableThrough){window.location.href='advent/day_23_christmas_word_scramble/index.html';return;}
   if(day===state.today)showZoom(day,btn);
   else if(day<=state.availableThrough)openPreview(day); // Earlier days: replay, without the grand entrance.
   else refreshDoorAvailability();

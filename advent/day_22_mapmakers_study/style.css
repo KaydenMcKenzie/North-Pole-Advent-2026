@@ -1,0 +1,73 @@
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#170c08}
+body{font-family:Georgia,'Times New Roman',serif;color:#fff7df;overflow-x:hidden}
+.page{width:100%;padding:0;margin:0;display:flex;justify-content:center;align-items:flex-start;background:radial-gradient(circle at 50% 20%,#3b2115 0,#170c08 72%)}
+#shell{position:relative;width:min(100vw,1448px);aspect-ratio:1448/1086;isolation:isolate;container-type:inline-size;user-select:none;-webkit-user-select:none}
+#interfaceArt{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+
+/* Exact crop of the approved artwork's map window. At 100% it is pixel-for-pixel identical to the image beneath it. */
+#viewport{position:absolute;left:6.906077%;top:14.732965%;width:86.325967%;height:63.075507%;overflow:auto;z-index:2;outline:none;overscroll-behavior:contain;scrollbar-width:none;-ms-overflow-style:none}
+#viewport::-webkit-scrollbar{display:none}
+#board{position:relative;width:100%;aspect-ratio:1250/685;isolation:isolate;transform-origin:top left}
+#boardArt,#fog,#targets{position:absolute;inset:0;width:100%;height:100%}
+#boardArt,#fog{pointer-events:none;user-select:none;-webkit-user-drag:none}
+#targets{pointer-events:none;z-index:3}
+.target{position:absolute;transform:translate(-50%,-50%);border:0;padding:0;margin:0;background:transparent;border-radius:50%;min-width:0;min-height:0;pointer-events:auto;touch-action:manipulation;cursor:pointer}
+.target:hover{background:transparent;box-shadow:none;outline:none}
+.target:focus-visible{outline:2px solid rgba(255,224,146,.95);outline-offset:-2px;background:rgba(255,224,146,.08)}
+#player{position:absolute;transform:translate(-50%,-50%);width:4.1%;height:auto;pointer-events:none;z-index:4;filter:drop-shadow(0 2px 3px rgba(23,55,44,.6));-webkit-user-drag:none}
+
+/* Live numbers sit in the blank plaques already painted into the approved artwork. */
+.counter-value{position:absolute;z-index:5;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;margin:0;padding:0;color:#3d2515;font-weight:700;font-size:clamp(12px,2.05vw,28px);line-height:1;text-align:center;text-shadow:0 1px 0 rgba(255,246,211,.85);pointer-events:none;font-variant-numeric:tabular-nums}
+.moves-value{left:31.29%;top:88.71%;width:8.4%;height:5.3%}
+.encounters-value{left:68.82%;top:88.71%;width:9.4%;height:5.3%;font-size:clamp(11px,1.72vw,24px)}
+
+/* The buttons are already artwork. These are only invisible functional hotspots. */
+.control-hotspot{position:absolute;z-index:6;border:0;background:transparent;padding:0;margin:0;cursor:pointer;touch-action:manipulation;border-radius:999px;color:transparent}
+.control-hotspot:hover{background:transparent}
+.control-hotspot:focus-visible{outline:3px solid rgba(255,224,146,.95);outline-offset:1px;box-shadow:0 0 14px rgba(255,214,103,.75)}
+.control-hotspot:disabled{cursor:default;opacity:1}
+.back-hotspot{left:12.15%;top:81.9%;width:10.9%;height:7.7%}
+.up-hotspot{left:45.10%;top:77.0%;width:7.8%;height:7.1%}
+.left-hotspot{left:39.25%;top:81.7%;width:7.8%;height:7.2%}
+.right-hotspot{left:50.85%;top:81.7%;width:7.9%;height:7.2%}
+.down-hotspot{left:45.10%;top:86.1%;width:7.8%;height:7.2%}
+.zoom-in-hotspot{left:74.85%;top:78.7%;width:12.1%;height:5.0%}
+.zoom-out-hotspot{left:74.85%;top:82.7%;width:12.1%;height:5.0%}
+.reset-hotspot{left:74.85%;top:86.6%;width:12.1%;height:5.1%}
+
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+
+/* Encounter/completion overlay. The game artwork remains the visual focus. */
+dialog{border:0;padding:0;background:transparent;max-width:min(94vw,1050px);width:min(94vw,1050px);color:#fff7df}
+dialog::backdrop{background:rgba(13,7,4,.82);backdrop-filter:blur(2px)}
+.scene-card{background:linear-gradient(180deg,#3f1d13,#20100b);border:4px solid #c9973f;outline:2px solid #6f2e18;outline-offset:-8px;border-radius:18px;padding:18px;text-align:center;box-shadow:0 18px 70px rgba(0,0,0,.72)}
+.dialog-kicker{color:#e9bd62;text-transform:uppercase;letter-spacing:.16em;font-weight:700;font-size:12px}
+.scene-card h2{margin:6px 0 12px;color:#ffe1a0;font-size:clamp(22px,4vw,38px)}
+.scene-image{display:block;width:100%;height:auto;max-height:62vh;object-fit:contain;margin:0 auto 14px;border:2px solid #c9973f;border-radius:10px}
+.scene-image[hidden]{display:none}
+.scene-card p{font-size:clamp(16px,2.3vw,22px);margin:10px auto 14px;max-width:880px}
+#continue{font:700 18px Georgia,'Times New Roman',serif;color:#fff3d2;background:linear-gradient(#1f6644,#12432f);border:2px solid #d3a84d;border-radius:999px;padding:10px 28px;min-height:46px;cursor:pointer}
+#continue:focus-visible{outline:3px solid #ffe092;outline-offset:3px}
+
+@media(max-width:600px){
+  .counter-value{font-size:clamp(10px,2.5vw,15px)}
+  .encounters-value{font-size:clamp(9px,2.25vw,13px)}
+  .control-hotspot{min-width:34px;min-height:34px}
+  .scene-card{padding:10px;border-width:3px}
+  .scene-image{max-height:52vh}
+}
+
+/* Full-screen story artwork: Scene 1 -> Scene 2 -> approved new Scene 3 -> Victory. */
+.story-overlay{position:fixed;inset:0;z-index:1000;background:#100806;display:flex;align-items:center;justify-content:center;padding:0;margin:0}
+.story-overlay[hidden]{display:none}
+.story-stage{position:relative;width:min(100vw,177.78vh);aspect-ratio:16/9;max-width:100vw;max-height:100vh}
+.story-stage img{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.story-hotspot{position:absolute;z-index:2;border:0;background:transparent;padding:0;margin:0;cursor:pointer;border-radius:999px;touch-action:manipulation}
+.story-hotspot:hover{background:transparent}
+.story-hotspot:focus-visible{outline:4px solid rgba(255,224,146,.96);outline-offset:2px;box-shadow:0 0 18px rgba(255,214,103,.85)}
+.begin-hotspot{left:40%;top:81%;width:35%;height:13%}
+.victory-exit-hotspot{left:40.5%;top:71.5%;width:22%;height:10.5%}
+.victory-replay-hotspot{left:64%;top:71.5%;width:24%;height:10.5%}
+
+.begin-hotspot.intro-hotspot{left:53%;top:80%;width:26%;height:11%}
