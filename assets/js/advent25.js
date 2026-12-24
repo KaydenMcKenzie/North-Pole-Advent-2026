@@ -27,7 +27,7 @@ const ADVENT_2026_DAYS = {
   21:{title:'Wrapping Parlor',activity:'Christmas Pieces'},
   22:{title:'Mapmaker’s Study',activity:'Mapmaker’s Challenge'},
   23:{title:'Private Sitting Room',activity:'Christmas Word Scramble'},
-  24:{title:'Explorer’s Lodge',activity:'Grand North Pole Scavenger Hunt'},
+  24:{title:'North Pole Archives',activity:'Christmas Eve Crossword Special'},
   25:{title:'Christmas Celebration',activity:'Grand Christmas Celebration'}
 };
 
@@ -157,6 +157,7 @@ for(const btn of buttons){
    if(day===21 && day<=state.availableThrough){window.location.href='advent/day_21_wrapping_parlor/index.html';return;}
    if(day===22 && day<=state.availableThrough){window.location.href='advent/day_22_mapmakers_study/index.html';return;}
    if(day===23 && day<=state.availableThrough){window.location.href='advent/day_23_christmas_word_scramble/index.html';return;}
+   if(day===24 && day<=state.availableThrough){window.location.href='advent/day_24_gazette/day_24_gazette_experience.html';return;}
   if(day===state.today)showZoom(day,btn);
   else if(day<=state.availableThrough)openPreview(day); // Earlier days: replay, without the grand entrance.
   else refreshDoorAvailability();
