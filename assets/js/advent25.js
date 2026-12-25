@@ -158,6 +158,7 @@ for(const btn of buttons){
    if(day===22 && day<=state.availableThrough){window.location.href='advent/day_22_mapmakers_study/index.html';return;}
    if(day===23 && day<=state.availableThrough){window.location.href='advent/day_23_christmas_word_scramble/index.html';return;}
    if(day===24 && day<=state.availableThrough){window.location.href='advent/day_24_gazette/day_24_gazette_experience.html';return;}
+   if(day===25 && day<=state.availableThrough){window.location.href='advent/day_25_christmas_celebration/index.html';return;}
   if(day===state.today)showZoom(day,btn);
   else if(day<=state.availableThrough)openPreview(day); // Earlier days: replay, without the grand entrance.
   else refreshDoorAvailability();
